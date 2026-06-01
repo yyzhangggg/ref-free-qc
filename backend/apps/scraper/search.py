@@ -9,9 +9,14 @@ QUERIES = [
     'STI testing self-refer clinic site:.ca OR site:.org',
 ]
 
+# Known seed URLs — always scraped regardless of Serper results
+SEED_URLS = [
+    'https://bloodtestscanada.com/collections/private-blood-tests-in-quebec-canada',
+]
+
 
 def search_clinic_urls() -> list[str]:
-    urls = []
+    urls = list(SEED_URLS)
     for query in QUERIES:
         resp = requests.post(
             'https://google.serper.dev/search',
