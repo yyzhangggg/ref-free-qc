@@ -4,7 +4,7 @@
     "builder": "NIXPACKS"
   },
   "deploy": {
-    "startCommand": "/bin/sh -c 'cd backend && gunicorn config.wsgi --bind 0.0.0.0:$PORT'",
+    "startCommand": "/bin/sh -c 'gunicorn config.wsgi --bind 0.0.0.0:$PORT'",
     "healthcheckPath": "/admin/",
     "healthcheckTimeout": 30,
     "restartPolicyType": "ON_FAILURE",
