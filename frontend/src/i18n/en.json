@@ -3,14 +3,28 @@
     "home": "Home",
     "submit": "Submit a Clinic"
   },
+  "hero": {
+    "badge": "No referral required",
+    "title": "Find self-pay medical tests across Canada",
+    "subtitle": "Search hundreds of clinics that offer lab tests without a doctor's referral — compare prices and book directly."
+  },
   "search": {
-    "placeholder": "Search clinics or tests…",
+    "placeholder": "Search by test name or clinic…",
     "city_placeholder": "Filter by city",
     "test_placeholder": "Filter by test type",
     "button": "Search",
     "results_count": "{{count}} clinic found",
     "results_count_plural": "{{count}} clinics found",
     "no_results": "No clinics found matching your search."
+  },
+  "filter": {
+    "button": "Filters",
+    "province": "Province",
+    "test_type": "Test Type",
+    "price_range": "Price Range (CAD)",
+    "all_provinces": "All provinces",
+    "all_tests": "All test types",
+    "search": "Search"
   },
   "clinic": {
     "no_referral": "No referral needed",

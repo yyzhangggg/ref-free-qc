@@ -3,14 +3,28 @@
     "home": "Accueil",
     "submit": "Soumettre une clinique"
   },
+  "hero": {
+    "badge": "Sans ordonnance",
+    "title": "Trouvez des tests médicaux payants partout au Canada",
+    "subtitle": "Parcourez des centaines de cliniques qui offrent des analyses de laboratoire sans ordonnance médicale — comparez les prix et réservez directement."
+  },
   "search": {
-    "placeholder": "Rechercher des cliniques ou des tests…",
+    "placeholder": "Rechercher par test ou clinique…",
     "city_placeholder": "Filtrer par ville",
     "test_placeholder": "Filtrer par type de test",
     "button": "Rechercher",
     "results_count": "{{count}} clinique trouvée",
     "results_count_plural": "{{count}} cliniques trouvées",
     "no_results": "Aucune clinique trouvée."
+  },
+  "filter": {
+    "button": "Filtres",
+    "province": "Province",
+    "test_type": "Type de test",
+    "price_range": "Fourchette de prix (CAD)",
+    "all_provinces": "Toutes les provinces",
+    "all_tests": "Tous les types de tests",
+    "search": "Rechercher"
   },
   "clinic": {
     "no_referral": "Sans ordonnance",

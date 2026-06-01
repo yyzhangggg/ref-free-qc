@@ -31,6 +31,15 @@ class ClinicListView(generics.ListAPIView):
             qs = qs.filter(city__icontains=city)
         if test_type:
             qs = qs.filter(clinic_tests__test_type__slug=test_type, clinic_tests__requires_referral=False).distinct()
+        province = self.request.query_params.get("province", "")
+        if province:
+            qs = qs.filter(province__iexact=province)
+        min_price = self.request.query_params.get("min_price", "")
+        max_price = self.request.query_params.get("max_price", "")
+        if min_price:
+            qs = qs.filter(clinic_tests__price_cad__gte=min_price, clinic_tests__requires_referral=False).distinct()
+        if max_price:
+            qs = qs.filter(clinic_tests__price_cad__lte=max_price, clinic_tests__requires_referral=False).distinct()
         return qs
 
     def list(self, request, *args, **kwargs):
