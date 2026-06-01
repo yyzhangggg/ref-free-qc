@@ -45,7 +45,8 @@ export default function HomePage() {
   const [priceMin, setPriceMin] = useState(Number(draft.min_price) || 0);
   const [priceMax, setPriceMax] = useState(Number(draft.max_price) || PRICE_MAX);
 
-  const { data: testTypes = [] } = useQuery({ queryKey: ["test-types"], queryFn: fetchTestTypes });
+  const { data: rawTestTypes } = useQuery({ queryKey: ["test-types"], queryFn: fetchTestTypes });
+  const testTypes = Array.isArray(rawTestTypes) ? rawTestTypes : (rawTestTypes?.results ?? []);
 
   const { data: clinics = [], isLoading } = useQuery({
     queryKey: ["clinics", committed],
