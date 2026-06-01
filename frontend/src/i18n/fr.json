@@ -1,0 +1,43 @@
+{
+  "nav": {
+    "home": "Accueil",
+    "submit": "Soumettre une clinique"
+  },
+  "search": {
+    "placeholder": "Rechercher des cliniques ou des tests…",
+    "city_placeholder": "Filtrer par ville",
+    "test_placeholder": "Filtrer par type de test",
+    "button": "Rechercher",
+    "results_count": "{{count}} clinique trouvée",
+    "results_count_plural": "{{count}} cliniques trouvées",
+    "no_results": "Aucune clinique trouvée."
+  },
+  "clinic": {
+    "no_referral": "Sans ordonnance",
+    "call_for_pricing": "Appelez pour le prix",
+    "view_details": "Voir les détails",
+    "website": "Visiter le site",
+    "from": "À partir de ${{price}}",
+    "all_tests": "Tous les tests offerts",
+    "phone": "Téléphone",
+    "address": "Adresse",
+    "city": "Ville"
+  },
+  "submit": {
+    "title": "Soumettre une clinique",
+    "description": "Vous connaissez une clinique qui offre des tests sans ordonnance? Dites-le nous!",
+    "clinic_name": "Nom de la clinique",
+    "address": "Adresse",
+    "phone": "Téléphone",
+    "website": "Site web",
+    "tests_offered": "Tests offerts (décrivez)",
+    "source_url": "URL source (où avez-vous trouvé cette info)",
+    "submit_button": "Soumettre",
+    "success": "Merci! Votre soumission a été reçue et sera examinée.",
+    "error": "Une erreur s'est produite. Veuillez réessayer."
+  },
+  "lang": {
+    "en": "English",
+    "fr": "Français"
+  }
+}

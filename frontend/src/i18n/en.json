@@ -1,0 +1,43 @@
+{
+  "nav": {
+    "home": "Home",
+    "submit": "Submit a Clinic"
+  },
+  "search": {
+    "placeholder": "Search clinics or tests…",
+    "city_placeholder": "Filter by city",
+    "test_placeholder": "Filter by test type",
+    "button": "Search",
+    "results_count": "{{count}} clinic found",
+    "results_count_plural": "{{count}} clinics found",
+    "no_results": "No clinics found matching your search."
+  },
+  "clinic": {
+    "no_referral": "No referral needed",
+    "call_for_pricing": "Call for pricing",
+    "view_details": "View details",
+    "website": "Visit website",
+    "from": "From ${{price}}",
+    "all_tests": "All tests offered",
+    "phone": "Phone",
+    "address": "Address",
+    "city": "City"
+  },
+  "submit": {
+    "title": "Submit a Clinic",
+    "description": "Know a clinic that offers self-pay tests without a referral? Let us know!",
+    "clinic_name": "Clinic name",
+    "address": "Address",
+    "phone": "Phone",
+    "website": "Website",
+    "tests_offered": "Tests offered (describe)",
+    "source_url": "Source URL (where you found this info)",
+    "submit_button": "Submit",
+    "success": "Thank you! Your submission has been received and will be reviewed.",
+    "error": "Something went wrong. Please try again."
+  },
+  "lang": {
+    "en": "English",
+    "fr": "Français"
+  }
+}

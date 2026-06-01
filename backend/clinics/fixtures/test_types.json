@@ -1,0 +1,10 @@
+[
+  {"model": "clinics.testtype", "pk": 1, "fields": {"slug": "blood-panel", "name": "Blood panel", "name_en": "Blood panel", "name_fr": "Bilan sanguin", "description": "", "description_en": "", "description_fr": ""}},
+  {"model": "clinics.testtype", "pk": 2, "fields": {"slug": "thyroid-panel", "name": "Thyroid panel", "name_en": "Thyroid panel", "name_fr": "Bilan thyroïdien", "description": "", "description_en": "", "description_fr": ""}},
+  {"model": "clinics.testtype", "pk": 3, "fields": {"slug": "sti-screening", "name": "STI screening", "name_en": "STI screening", "name_fr": "Dépistage ITS", "description": "", "description_en": "", "description_fr": ""}},
+  {"model": "clinics.testtype", "pk": 4, "fields": {"slug": "vitamin-d", "name": "Vitamin D", "name_en": "Vitamin D", "name_fr": "Vitamine D", "description": "", "description_en": "", "description_fr": ""}},
+  {"model": "clinics.testtype", "pk": 5, "fields": {"slug": "cholesterol-panel", "name": "Cholesterol panel", "name_en": "Cholesterol panel", "name_fr": "Bilan lipidique", "description": "", "description_en": "", "description_fr": ""}},
+  {"model": "clinics.testtype", "pk": 6, "fields": {"slug": "hormone-panel", "name": "Hormone panel", "name_en": "Hormone panel", "name_fr": "Bilan hormonal", "description": "", "description_en": "", "description_fr": ""}},
+  {"model": "clinics.testtype", "pk": 7, "fields": {"slug": "heavy-metals", "name": "Heavy metals", "name_en": "Heavy metals", "name_fr": "Métaux lourds", "description": "", "description_en": "", "description_fr": ""}},
+  {"model": "clinics.testtype", "pk": 8, "fields": {"slug": "food-allergy-panel", "name": "Food allergy panel", "name_en": "Food allergy panel", "name_fr": "Bilan allergies alimentaires", "description": "", "description_en": "", "description_fr": ""}}
+]
