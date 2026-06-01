@@ -12,3 +12,4 @@ python-decouple
 playwright
 anthropic>=0.25
 requests
+gunicorn
