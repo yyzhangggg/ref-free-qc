@@ -1,7 +1,7 @@
 # Quebec Self-Pay Medical Test Finder
 
 ## Project
-Bilingual (EN/FR) web app listing Quebec self-pay medical testing clinics.
+Trilingual (EN/FR/ZH) web app listing Quebec self-pay medical testing clinics.
 Users search for tests without GP referral. All data reviewed by admin before going live.
 
 ## Stack
@@ -36,7 +36,7 @@ quebec-health-finder/
 ## Phase 2 — Data Models
 
 ### Clinic
-- `name`, `description` — translatable EN/FR
+- `name`, `description` — translatable EN/FR/ZH
 - `address`, `city`, `postal_code`, `province` (default QC)
 - `phone`, `website`, `email`
 - `source_url` — required
@@ -49,7 +49,7 @@ quebec-health-finder/
 Rule: on save, if `status=approved` and `updated_at` > 90 days old → set `needs_review`.
 
 ### TestType
-- `slug` (unique), `name` (translatable), `description` (translatable)
+- `slug` (unique), `name` (translatable EN/FR/ZH), `description` (translatable EN/FR/ZH)
 
 ### ClinicTest
 - FK to Clinic, FK to TestType
@@ -141,14 +141,14 @@ src/
   api/clinics.js
   components/  SearchBar, ClinicCard, TestBadge, LanguageSwitcher
   pages/       HomePage, ClinicDetailPage, SubmitPage
-  i18n/        en.json, fr.json, index.js
+  i18n/        en.json, fr.json, zh.json, index.js
 ```
 
 ### i18n rules
 - All user-facing strings use i18next translation keys — no hardcoded text
-- Translate: search UI, clinic card labels, submit form, nav links
+- Translate: search UI, clinic card labels, submit form, nav links into EN, FR, and ZH
 - Language stored in localStorage
-- LanguageSwitcher in header
+- LanguageSwitcher in header cycles through EN → FR → ZH
 
 ### Pages
 
@@ -167,7 +167,7 @@ src/
 ## Phase 6 — Seed Data & Scrapers
 
 **Test type fixture** (`clinics/fixtures/test_types.json`):
-Load 8 test types with EN + FR names: Blood panel, Thyroid panel, STI screening, Vitamin D, Cholesterol panel, Hormone panel, Heavy metals, Food allergy panel.
+Load 8 test types with EN + FR + ZH names: Blood panel, Thyroid panel, STI screening, Vitamin D, Cholesterol panel, Hormone panel, Heavy metals, Food allergy panel.
 Run: `python manage.py loaddata clinics/fixtures/test_types.json`
 
 **Scraper scaffold** (`backend/scraper/`):
@@ -297,7 +297,7 @@ No PII in ApiEvent. Add to privacy policy: "We collect anonymous usage statistic
 2. `requires_referral=True` tests never appear in public API
 3. `source_url` required on every clinic
 4. No user accounts for public visitors
-5. All frontend strings through i18next — no hardcoded text
+5. All frontend strings through i18next — no hardcoded text. Translations required in EN, FR, and ZH.
 6. Analytics errors must never affect API responses
 7. All GCP resources in `us-central1`
 8. Secrets in Secret Manager only
