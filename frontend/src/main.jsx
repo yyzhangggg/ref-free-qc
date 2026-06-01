@@ -18,7 +18,7 @@ function Layout() {
     <>
       <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
-          <Link to="/" className="text-lg font-bold text-blue-700">Quebec Health Finder</Link>
+          <Link to="/" className="text-lg font-bold text-blue-700">Canada Reference Free Health Test Finder</Link>
           <nav className="flex items-center gap-4">
             <Link to="/" className="text-sm text-gray-600 hover:text-blue-600">{t("nav.home")}</Link>
             <Link to="/submit" className="text-sm text-gray-600 hover:text-blue-600">{t("nav.submit")}</Link>
