@@ -7,6 +7,7 @@ import "./index.css";
 import HomePage from "./pages/HomePage";
 import ClinicDetailPage from "./pages/ClinicDetailPage";
 import SubmitPage from "./pages/SubmitPage";
+import AdminDashboard from "./pages/AdminDashboard";
 import LanguageSwitcher from "./components/LanguageSwitcher";
 import { useTranslation } from "react-i18next";
 
@@ -31,6 +32,7 @@ function Layout() {
           <Route path="/" element={<HomePage />} />
           <Route path="/clinics/:id" element={<ClinicDetailPage />} />
           <Route path="/submit" element={<SubmitPage />} />
+          <Route path="/admin" element={<AdminDashboard />} />
         </Routes>
       </main>
     </>
