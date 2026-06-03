@@ -6,11 +6,11 @@ export default function ClinicCard({ clinic }) {
   const { t } = useTranslation();
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col gap-3 hover:shadow-md transition-shadow">
-      <div>
-        <h2 className="text-lg font-semibold text-gray-900">{clinic.name}</h2>
+    <div className="h-full min-w-0 bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col gap-3 hover:shadow-md transition-shadow">
+      <div className="min-w-0">
+        <h2 className="text-lg font-semibold text-gray-900 break-words">{clinic.name}</h2>
         <p className="text-sm text-gray-500">{clinic.city}</p>
-        <p className="text-sm text-gray-600 mt-1">{clinic.address?.split(",")[0]}</p>
+        <p className="text-sm text-gray-600 mt-1 break-words">{clinic.address?.split(",")[0]}</p>
       </div>
 
       <div className="flex flex-wrap gap-1">
@@ -19,8 +19,8 @@ export default function ClinicCard({ clinic }) {
         ))}
       </div>
 
-      <div className="flex items-center justify-between mt-auto">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 mt-auto">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">
             {t("clinic.no_referral")}
           </span>
@@ -32,7 +32,7 @@ export default function ClinicCard({ clinic }) {
         </div>
         <Link
           to={`/clinics/${clinic.id}`}
-          className="text-sm font-medium text-blue-600 hover:underline"
+          className="shrink-0 text-sm font-medium text-blue-600 hover:underline"
         >
           {t("clinic.view_details")} →
         </Link>

@@ -45,6 +45,19 @@
   }
 }
 
+@layer components {
+  .clinic-results-grid {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    align-items: stretch;
+  }
+
+  .clinic-results-grid > * {
+    min-width: 0;
+  }
+}
+
 /* Dual-range slider thumb styles */
 .range-thumb::-webkit-slider-thumb {
   -webkit-appearance: none;
