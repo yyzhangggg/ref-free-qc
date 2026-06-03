@@ -83,6 +83,8 @@ export default function HomePage() {
   const activeFilterCount = [
     committed.province,
     committed.test_type,
+    committed.min_price,
+    committed.max_price,
   ].filter(Boolean).length;
 
   return (
@@ -182,6 +184,20 @@ export default function HomePage() {
                   <option key={tt.slug} value={tt.slug}>{tt.name}</option>
                 ))}
               </select>
+            </div>
+
+            {/* Price range */}
+            <div className="flex flex-col gap-1 min-w-[220px] flex-1">
+              <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                {t("filter.price_range")}
+              </label>
+              <PriceRangeSlider
+                minVal={priceMin}
+                maxVal={priceMax}
+                absMax={PRICE_MAX}
+                onMinChange={setPriceMin}
+                onMaxChange={setPriceMax}
+              />
             </div>
 
             {/* Search button */}
