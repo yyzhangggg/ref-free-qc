@@ -1,18 +1,672 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Toaster, toast } from "sonner";
 import {
-  adminLogin,
-  fetchPending,
-  fetchAccepted,
-  fetchRejected,
-  fetchJobs,
-  acceptClinic,
-  rejectClinic,
-  createManual,
-  runScraper,
+  ClipboardList, CheckCircle, XCircle, Cpu, PlusCircle,
+  Eye, Check, X, MessageSquare, LogOut, ExternalLink,
+  RefreshCw, Activity,
+} from "lucide-react";
+
+import { Button } from "../components/ui/button";
+import { Badge } from "../components/ui/badge";
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter,
+  DialogHeader, DialogTitle, DialogTrigger,
+} from "../components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
+import {
+  Table, TableBody, TableCell, TableHead,
+  TableHeader, TableRow,
+} from "../components/ui/table";
+import { Input } from "../components/ui/input";
+import { Label } from "../components/ui/label";
+import { Textarea } from "../components/ui/textarea";
+import {
+  Select, SelectContent, SelectItem,
+  SelectTrigger, SelectValue,
+} from "../components/ui/select";
+
+import {
+  adminLogin, fetchPending, fetchAccepted, fetchRejected,
+  fetchJobs, acceptClinic, rejectClinic, createManual, runScraper,
 } from "../api/admin";
 
-// ─── Login ────────────────────────────────────────────────────────────────────
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+function fmt(dateStr) {
+  if (!dateStr) return "—";
+  return new Date(dateStr).toLocaleDateString("en-CA", {
+    year: "numeric", month: "short", day: "numeric",
+  });
+}
+
+function fmtDateTime(dateStr) {
+  if (!dateStr) return "—";
+  return new Date(dateStr).toLocaleString("en-CA", {
+    month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
+  });
+}
+
+function LoadingSkeleton() {
+  return (
+    <div className="animate-pulse space-y-3">
+      <div className="h-8 bg-muted rounded-lg w-56" />
+      <div className="h-64 bg-muted rounded-lg w-full" />
+    </div>
+  );
+}
+
+function EmptyState({ message }) {
+  return (
+    <div className="rounded-lg border border-dashed py-14 text-center">
+      <p className="text-muted-foreground text-sm">{message}</p>
+    </div>
+  );
+}
+
+function StatusBadge({ status }) {
+  const map = {
+    pending:  { variant: "secondary",    label: "Pending" },
+    approved: { variant: "success",      label: "Approved" },
+    rejected: { variant: "destructive",  label: "Rejected" },
+    running:  { variant: "warning",      label: "Running" },
+    done:     { variant: "success",      label: "Done" },
+    error:    { variant: "destructive",  label: "Error" },
+  };
+  const { variant, label } = map[status] || { variant: "outline", label: status };
+  return <Badge variant={variant}>{label}</Badge>;
+}
+
+// ─── Reject Dialog ─────────────────────────────────────────────────────────────
+
+function RejectDialog({ clinicName, onConfirm }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    onConfirm(reason);
+    setReason("");
+    setOpen(false);
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button variant="destructive" size="sm">
+          <X className="size-4" />
+          Reject
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Reject Submission</DialogTitle>
+          <DialogDescription>
+            Provide a reason for rejecting <strong>{clinicName}</strong>.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleSubmit}>
+          <div className="grid gap-3 py-4">
+            <Label htmlFor="reason">Rejection Reason</Label>
+            <Textarea
+              id="reason"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="Enter reason for rejection…"
+              rows={4}
+              required
+            />
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="destructive">
+              <X className="size-4" />
+              Reject
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ─── Clinic Detail Dialog ──────────────────────────────────────────────────────
+
+function ClinicDetailDialog({ item }) {
+  const rows = [
+    ["Test Type", item.test_type],
+    ["City", item.city],
+    ["Region", item.region],
+    ["Country", item.country],
+    ["Price", item.price_raw || "—"],
+    ["Policy", item.policy_raw || "—"],
+    ["Scraped", fmt(item.scraped_at)],
+    ["Admin Notes", item.admin_notes || "—"],
+  ];
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm">
+          <Eye className="size-4" />
+          View
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{item.clinic_name}</DialogTitle>
+          <DialogDescription>Submission details</DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-3 py-2">
+          {rows.map(([label, value]) => (
+            <div key={label} className="grid grid-cols-3 gap-2 text-sm">
+              <span className="font-medium text-muted-foreground">{label}</span>
+              <span className="col-span-2 text-foreground">{value}</span>
+            </div>
+          ))}
+          {item.url && (
+            <div className="grid grid-cols-3 gap-2 text-sm">
+              <span className="font-medium text-muted-foreground">Source URL</span>
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noreferrer"
+                className="col-span-2 text-primary underline underline-offset-4 flex items-center gap-1 hover:opacity-80"
+              >
+                View source <ExternalLink className="size-3" />
+              </a>
+            </div>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ─── Pending View ──────────────────────────────────────────────────────────────
+
+function PendingView({ token }) {
+  const qc = useQueryClient();
+  const { data = [], isLoading } = useQuery({
+    queryKey: ["admin-pending"],
+    queryFn: () => fetchPending(token),
+  });
+  const list = Array.isArray(data) ? data : (data.results ?? []);
+
+  const acceptMut = useMutation({
+    mutationFn: (id) => acceptClinic(token, id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin-pending"] });
+      qc.invalidateQueries({ queryKey: ["admin-accepted"] });
+      toast.success("Clinic approved and published.");
+    },
+    onError: () => toast.error("Failed to approve clinic."),
+  });
+
+  const rejectMut = useMutation({
+    mutationFn: ({ id }) => rejectClinic(token, id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin-pending"] });
+      qc.invalidateQueries({ queryKey: ["admin-rejected"] });
+      toast.error("Clinic rejected.");
+    },
+    onError: () => toast.error("Failed to reject clinic."),
+  });
+
+  if (isLoading) return <LoadingSkeleton />;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-end justify-between">
+        <div>
+          <h2 className="text-2xl font-semibold">Submission Queue</h2>
+          <p className="text-sm text-muted-foreground">Review and approve clinic submissions</p>
+        </div>
+        <div className="rounded-lg border bg-card px-5 py-3 text-center shadow-sm">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Pending</p>
+          <p className="text-2xl font-black text-primary">{list.length}</p>
+        </div>
+      </div>
+
+      {list.length === 0 ? (
+        <EmptyState message="Queue is empty — nothing to review." />
+      ) : (
+        <div className="rounded-lg border bg-card shadow-sm overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Clinic / Test</TableHead>
+                <TableHead>Location</TableHead>
+                <TableHead>Price</TableHead>
+                <TableHead>Scraped</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {list.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell>
+                    <div className="font-semibold">{item.clinic_name}</div>
+                    <div className="text-xs text-muted-foreground mt-0.5">{item.test_type}</div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="text-sm">{item.city}, {item.region}</div>
+                    <div className="text-xs text-muted-foreground">{item.country}</div>
+                  </TableCell>
+                  <TableCell className="text-sm">{item.price_raw || "—"}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground">{fmt(item.scraped_at)}</TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex items-center justify-end gap-2">
+                      <ClinicDetailDialog item={item} />
+                      {item.url && (
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                        >
+                          Source <ExternalLink className="size-3" />
+                        </a>
+                      )}
+                      <Button
+                        size="sm"
+                        onClick={() => acceptMut.mutate(item.id)}
+                        disabled={acceptMut.isPending || rejectMut.isPending}
+                      >
+                        <Check className="size-4" />
+                        Approve
+                      </Button>
+                      <RejectDialog
+                        clinicName={item.clinic_name}
+                        onConfirm={(reason) => rejectMut.mutate({ id: item.id, reason })}
+                      />
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Accepted View ─────────────────────────────────────────────────────────────
+
+function AcceptedView({ token }) {
+  const { data = [], isLoading } = useQuery({
+    queryKey: ["admin-accepted"],
+    queryFn: () => fetchAccepted(token),
+  });
+  const list = Array.isArray(data) ? data : (data.results ?? []);
+
+  if (isLoading) return <LoadingSkeleton />;
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <h2 className="text-2xl font-semibold">Published Clinics</h2>
+        <p className="text-sm text-muted-foreground">{list.length} live record{list.length !== 1 ? "s" : ""}</p>
+      </div>
+
+      {list.length === 0 ? (
+        <EmptyState message="No published clinics yet." />
+      ) : (
+        <div className="rounded-lg border bg-card shadow-sm overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Clinic / Test</TableHead>
+                <TableHead>Location</TableHead>
+                <TableHead>Price</TableHead>
+                <TableHead>Approved</TableHead>
+                <TableHead>Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {list.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell>
+                    <div className="font-semibold">{item.clinic_name}</div>
+                    <div className="text-xs text-muted-foreground mt-0.5">{item.test_type}</div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="text-sm">{item.city}, {item.region}</div>
+                  </TableCell>
+                  <TableCell className="text-sm">{item.price_raw || "—"}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground">{fmt(item.reviewed_at)}</TableCell>
+                  <TableCell><StatusBadge status="approved" /></TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Rejected View ─────────────────────────────────────────────────────────────
+
+function RejectedView({ token }) {
+  const { data = [], isLoading } = useQuery({
+    queryKey: ["admin-rejected"],
+    queryFn: () => fetchRejected(token),
+  });
+  const list = Array.isArray(data) ? data : (data.results ?? []);
+
+  if (isLoading) return <LoadingSkeleton />;
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <h2 className="text-2xl font-semibold">Rejected</h2>
+        <p className="text-sm text-muted-foreground">{list.length} record{list.length !== 1 ? "s" : ""}</p>
+      </div>
+
+      {list.length === 0 ? (
+        <EmptyState message="No rejected entries." />
+      ) : (
+        <div className="rounded-lg border bg-card shadow-sm overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Clinic / Test</TableHead>
+                <TableHead>Location</TableHead>
+                <TableHead>Admin Notes</TableHead>
+                <TableHead>Rejected</TableHead>
+                <TableHead>Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {list.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell>
+                    <div className="font-semibold">{item.clinic_name}</div>
+                    <div className="text-xs text-muted-foreground mt-0.5">{item.test_type}</div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="text-sm">{item.city}, {item.region}</div>
+                  </TableCell>
+                  <TableCell className="text-sm text-muted-foreground max-w-xs truncate">
+                    {item.admin_notes || item.rejection_reason || "—"}
+                  </TableCell>
+                  <TableCell className="text-xs text-muted-foreground">{fmt(item.reviewed_at)}</TableCell>
+                  <TableCell><StatusBadge status="rejected" /></TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Jobs View ─────────────────────────────────────────────────────────────────
+
+function JobsView({ token }) {
+  const qc = useQueryClient();
+  const { data = [], isLoading } = useQuery({
+    queryKey: ["admin-jobs"],
+    queryFn: () => fetchJobs(token),
+  });
+  const list = Array.isArray(data) ? data : (data.results ?? []);
+
+  const runMut = useMutation({
+    mutationFn: () => runScraper(token),
+    onSuccess: () => {
+      toast.success("Scraper job queued.");
+      qc.invalidateQueries({ queryKey: ["admin-jobs"] });
+    },
+    onError: () => toast.error("Failed to queue scraper."),
+  });
+
+  if (isLoading) return <LoadingSkeleton />;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-semibold">Scrape Jobs</h2>
+          <p className="text-sm text-muted-foreground">Automated scraper run history</p>
+        </div>
+        <Button onClick={() => runMut.mutate()} disabled={runMut.isPending}>
+          <RefreshCw className="size-4" />
+          {runMut.isPending ? "Queuing…" : "Run Scraper"}
+        </Button>
+      </div>
+
+      {list.length === 0 ? (
+        <EmptyState message="No scraper jobs yet." />
+      ) : (
+        <div className="rounded-lg border bg-card shadow-sm overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Triggered By</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>New URLs</TableHead>
+                <TableHead>Started</TableHead>
+                <TableHead>Finished</TableHead>
+                <TableHead>Error</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {list.map((job) => (
+                <TableRow key={job.id}>
+                  <TableCell className="text-sm font-medium capitalize">{job.triggered_by}</TableCell>
+                  <TableCell><StatusBadge status={job.status} /></TableCell>
+                  <TableCell className="font-mono text-sm">{job.new_urls ?? 0}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground">{fmtDateTime(job.started_at)}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground">{fmtDateTime(job.finished_at)}</TableCell>
+                  <TableCell className="text-xs text-destructive max-w-[200px] truncate">
+                    {job.error_msg || "—"}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Add Clinic Form ───────────────────────────────────────────────────────────
+
+const EMPTY_FORM = {
+  clinic_name: "", country: "CA", region: "QC", city: "",
+  address: "", test_type: "", price_raw: "", policy_raw: "",
+  url: "", admin_notes: "",
+};
+
+const CA_PROVINCES = [
+  ["AB", "Alberta"], ["BC", "British Columbia"], ["MB", "Manitoba"],
+  ["NB", "New Brunswick"], ["NL", "Newfoundland"], ["NS", "Nova Scotia"],
+  ["ON", "Ontario"], ["PE", "Prince Edward Island"], ["QC", "Quebec"],
+  ["SK", "Saskatchewan"],
+];
+
+function AddClinicForm({ token }) {
+  const qc = useQueryClient();
+  const [form, setForm] = useState(EMPTY_FORM);
+  const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
+
+  const mut = useMutation({
+    mutationFn: (data) => createManual(token, data),
+    onSuccess: () => {
+      toast.success("Added to pending queue.");
+      setForm(EMPTY_FORM);
+      qc.invalidateQueries({ queryKey: ["admin-pending"] });
+    },
+    onError: (err) => {
+      const msg = JSON.stringify(err?.response?.data) || "Something went wrong.";
+      toast.error(msg);
+    },
+  });
+
+  return (
+    <div className="max-w-2xl space-y-4">
+      <div>
+        <h2 className="text-2xl font-semibold">Add Clinic Manually</h2>
+        <p className="text-sm text-muted-foreground">Creates a pending record for your review.</p>
+      </div>
+
+      <div className="rounded-lg border bg-card shadow-sm p-6 space-y-5">
+        <div className="grid grid-cols-2 gap-4">
+          <FormField label="Clinic Name" required>
+            <Input value={form.clinic_name} onChange={(e) => set("clinic_name", e.target.value)} placeholder="e.g., LifeLabs Montréal" />
+          </FormField>
+          <FormField label="Test Type" required>
+            <Input value={form.test_type} onChange={(e) => set("test_type", e.target.value)} placeholder="e.g., Thyroid Panel" />
+          </FormField>
+        </div>
+
+        <div className="grid grid-cols-3 gap-4">
+          <FormField label="Country">
+            <Select value={form.country} onValueChange={(v) => set("country", v)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="CA">Canada (CA)</SelectItem>
+                <SelectItem value="US">United States (US)</SelectItem>
+              </SelectContent>
+            </Select>
+          </FormField>
+          <FormField label="Province / Region">
+            <Select value={form.region} onValueChange={(v) => set("region", v)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {CA_PROVINCES.map(([code, name]) => (
+                  <SelectItem key={code} value={code}>{name} ({code})</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FormField>
+          <FormField label="City">
+            <Input value={form.city} onChange={(e) => set("city", e.target.value)} placeholder="e.g., Montréal" />
+          </FormField>
+        </div>
+
+        <FormField label="Address">
+          <Input value={form.address} onChange={(e) => set("address", e.target.value)} placeholder="e.g., 1234 Rue Sainte-Catherine" />
+        </FormField>
+
+        <FormField label="Source URL" required>
+          <Input type="url" value={form.url} onChange={(e) => set("url", e.target.value)} placeholder="https://" />
+        </FormField>
+
+        <div className="grid grid-cols-2 gap-4">
+          <FormField label="Price (raw)">
+            <Input value={form.price_raw} onChange={(e) => set("price_raw", e.target.value)} placeholder="e.g., $89" />
+          </FormField>
+          <FormField label="Policy / Notes">
+            <Input value={form.policy_raw} onChange={(e) => set("policy_raw", e.target.value)} placeholder="e.g., Walk-in only" />
+          </FormField>
+        </div>
+
+        <FormField label="Admin Notes">
+          <Textarea
+            value={form.admin_notes}
+            onChange={(e) => set("admin_notes", e.target.value)}
+            rows={3}
+            placeholder="Internal notes (not public)…"
+          />
+        </FormField>
+
+        <div className="pt-1">
+          <Button
+            onClick={() => mut.mutate(form)}
+            disabled={mut.isPending || !form.clinic_name || !form.url}
+          >
+            <PlusCircle className="size-4" />
+            {mut.isPending ? "Adding…" : "Add to Queue"}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FormField({ label, children, required }) {
+  return (
+    <div className="space-y-1.5">
+      <Label>
+        {label}
+        {required && <span className="text-destructive ml-0.5">*</span>}
+      </Label>
+      {children}
+    </div>
+  );
+}
+
+// ─── Sidebar ───────────────────────────────────────────────────────────────────
+
+const NAV = [
+  { id: "pending",  label: "Pending Queue",   icon: ClipboardList },
+  { id: "accepted", label: "Published",        icon: CheckCircle   },
+  { id: "rejected", label: "Rejected",         icon: XCircle       },
+  { id: "jobs",     label: "Scrape Jobs",      icon: Cpu           },
+  { id: "add",      label: "Add Clinic",       icon: PlusCircle    },
+];
+
+function Sidebar({ view, setView, onLogout, counts }) {
+  return (
+    <aside className="w-60 bg-sidebar border-r border-sidebar-border flex flex-col flex-shrink-0 min-h-screen">
+      <div className="px-5 py-5 border-b border-sidebar-border">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-0.5">
+          Quebec Health Finder
+        </p>
+        <h1 className="text-lg font-bold text-sidebar-primary flex items-center gap-2">
+          <Activity className="size-4" />
+          Admin
+        </h1>
+      </div>
+
+      <nav className="flex-1 p-2 space-y-0.5">
+        {NAV.map(({ id, label, icon: Icon }) => {
+          const active = view === id;
+          return (
+            <button
+              key={id}
+              onClick={() => setView(id)}
+              className={`w-full text-left flex items-center gap-2.5 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
+                active
+                  ? "bg-sidebar-primary text-sidebar-primary-foreground"
+                  : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+              }`}
+            >
+              <Icon className="size-4 shrink-0" />
+              <span className="flex-1">{label}</span>
+              {id === "pending" && counts.pending > 0 && (
+                <span className={`rounded-full text-xs px-1.5 py-0.5 font-bold ${
+                  active ? "bg-white/20 text-white" : "bg-primary text-primary-foreground"
+                }`}>
+                  {counts.pending}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </nav>
+
+      <div className="p-2 border-t border-sidebar-border">
+        <button
+          onClick={onLogout}
+          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-md text-sm text-muted-foreground hover:text-destructive hover:bg-destructive/5 transition-colors"
+        >
+          <LogOut className="size-4" />
+          Sign out
+        </button>
+      </div>
+    </aside>
+  );
+}
+
+// ─── Login ─────────────────────────────────────────────────────────────────────
 
 function LoginForm({ onLogin }) {
   const [email, setEmail] = useState("");
@@ -29,539 +683,77 @@ function LoginForm({ onLogin }) {
       localStorage.setItem("admin_access_token", data.access);
       onLogin(data.access);
     } catch (err) {
-      setError(err.response?.data?.detail || "Login failed.");
+      setError(err.response?.data?.detail || "Login failed. Check your credentials.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 w-full max-w-sm">
-        <h1 className="text-xl font-bold text-gray-900 mb-1">Admin Login</h1>
-        <p className="text-sm text-gray-500 mb-6">Quebec Health Finder — Admin</p>
+    <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="bg-card rounded-xl border shadow-sm p-8 w-full max-w-sm space-y-6">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <Activity className="size-5 text-primary" />
+            <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+              Quebec Health Finder
+            </span>
+          </div>
+          <h1 className="text-2xl font-bold text-foreground">Admin Login</h1>
+          <p className="text-sm text-muted-foreground">Sign in to manage submissions</p>
+        </div>
+
         {error && (
-          <div className="bg-red-50 text-red-700 text-sm px-4 py-3 rounded-xl mb-4">{error}</div>
+          <div className="bg-destructive/10 text-destructive text-sm px-4 py-3 rounded-lg border border-destructive/20">
+            {error}
+          </div>
         )}
+
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Email</label>
-            <input
+          <div className="space-y-1.5">
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              placeholder="admin@example.com"
               required
-              className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              autoComplete="email"
             />
           </div>
-          <div>
-            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Password</label>
-            <input
+          <div className="space-y-1.5">
+            <Label htmlFor="password">Password</Label>
+            <Input
+              id="password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              autoComplete="current-password"
             />
           </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl transition disabled:opacity-60"
-          >
+          <Button type="submit" className="w-full" disabled={loading}>
             {loading ? "Signing in…" : "Sign in"}
-          </button>
+          </Button>
         </form>
       </div>
     </div>
   );
 }
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function LoadingSkeleton() {
-  return (
-    <div className="animate-pulse space-y-3">
-      <div className="h-8 bg-gray-200 rounded-xl w-48" />
-      <div className="h-64 bg-gray-200 rounded-xl w-full" />
-    </div>
-  );
-}
-
-function fmt(dateStr) {
-  return dateStr ? new Date(dateStr).toLocaleDateString() : "—";
-}
-
-function TableHead({ cols }) {
-  return (
-    <thead className="bg-gray-50/50 border-b border-gray-100">
-      <tr>
-        {cols.map((c) => (
-          <th key={c} className="px-5 py-4 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-            {c}
-          </th>
-        ))}
-      </tr>
-    </thead>
-  );
-}
-
-function EmptyRow({ cols, message }) {
-  return (
-    <tr>
-      <td colSpan={cols} className="px-6 py-12 text-center text-gray-400 italic">
-        {message}
-      </td>
-    </tr>
-  );
-}
-
-// ─── Pending View ─────────────────────────────────────────────────────────────
-
-function PendingView({ token }) {
-  const qc = useQueryClient();
-  const { data = [], isLoading } = useQuery({
-    queryKey: ["admin-pending"],
-    queryFn: () => fetchPending(token),
-  });
-  const list = Array.isArray(data) ? data : (data.results ?? []);
-
-  const acceptMut = useMutation({
-    mutationFn: (id) => acceptClinic(token, id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-pending"] }),
-  });
-  const rejectMut = useMutation({
-    mutationFn: (id) => rejectClinic(token, id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-pending"] }),
-  });
-
-  if (isLoading) return <LoadingSkeleton />;
-
-  return (
-    <div>
-      <header className="mb-6 flex justify-between items-end">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Submission Queue</h1>
-          <p className="text-sm text-gray-500">Review and approve clinic submissions</p>
-        </div>
-        <div className="bg-white px-6 py-4 rounded-2xl shadow-sm border border-gray-100 text-center">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Pending</p>
-          <p className="text-2xl font-black text-blue-600">{list.length}</p>
-        </div>
-      </header>
-
-      <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-        <table className="w-full text-left">
-          <TableHead cols={["Clinic / Test", "Location", "Price", "Source", "Actions"]} />
-          <tbody className="divide-y divide-gray-50">
-            {list.length === 0 ? (
-              <EmptyRow cols={5} message="Queue is empty." />
-            ) : (
-              list.map((item) => (
-                <tr key={item.id} className="hover:bg-blue-50/30 transition-colors">
-                  <td className="px-5 py-4">
-                    <div className="font-semibold text-gray-900">{item.clinic_name}</div>
-                    <div className="text-xs text-gray-500 mt-0.5">{item.test_type}</div>
-                    <div className="text-[11px] text-gray-400 mt-0.5">
-                      {item.source} · {fmt(item.scraped_at)}
-                    </div>
-                  </td>
-                  <td className="px-5 py-4 text-sm text-gray-600">
-                    {item.city}, {item.region}
-                    <br />
-                    <span className="text-xs text-gray-400">{item.country}</span>
-                  </td>
-                  <td className="px-5 py-4 text-sm text-gray-600">{item.price_raw || "—"}</td>
-                  <td className="px-5 py-4">
-                    {item.url ? (
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-xs font-semibold text-blue-600 hover:text-blue-800 underline decoration-blue-200 underline-offset-4"
-                      >
-                        View →
-                      </a>
-                    ) : (
-                      "—"
-                    )}
-                  </td>
-                  <td className="px-5 py-4 text-right space-x-2 whitespace-nowrap">
-                    <button
-                      onClick={() => acceptMut.mutate(item.id)}
-                      disabled={acceptMut.isPending || rejectMut.isPending}
-                      className="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition shadow-sm disabled:opacity-50"
-                    >
-                      Approve
-                    </button>
-                    <button
-                      onClick={() => rejectMut.mutate(item.id)}
-                      disabled={acceptMut.isPending || rejectMut.isPending}
-                      className="bg-white border border-gray-200 text-gray-500 hover:text-red-500 hover:border-red-200 text-xs font-bold px-4 py-2 rounded-xl transition"
-                    >
-                      Reject
-                    </button>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
-// ─── Accepted View ────────────────────────────────────────────────────────────
-
-function AcceptedView({ token }) {
-  const { data = [], isLoading } = useQuery({
-    queryKey: ["admin-accepted"],
-    queryFn: () => fetchAccepted(token),
-  });
-  const list = Array.isArray(data) ? data : (data.results ?? []);
-
-  if (isLoading) return <LoadingSkeleton />;
-
-  return (
-    <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-1">Published Clinics</h1>
-      <p className="text-sm text-gray-500 mb-6">
-        {list.length} live record{list.length !== 1 ? "s" : ""}
-      </p>
-
-      <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-        <table className="w-full text-left">
-          <TableHead cols={["Clinic / Test", "Location", "Price", "Approved"]} />
-          <tbody className="divide-y divide-gray-50">
-            {list.length === 0 ? (
-              <EmptyRow cols={4} message="No published clinics." />
-            ) : (
-              list.map((item) => (
-                <tr key={item.id} className="hover:bg-green-50/30 transition-colors">
-                  <td className="px-5 py-4">
-                    <div className="font-semibold text-gray-900">{item.clinic_name}</div>
-                    <div className="text-xs text-gray-500 mt-0.5">{item.test_type}</div>
-                  </td>
-                  <td className="px-5 py-4 text-sm text-gray-600">
-                    {item.city}, {item.region}
-                  </td>
-                  <td className="px-5 py-4 text-sm text-gray-600">{item.price_raw || "—"}</td>
-                  <td className="px-5 py-4 text-xs text-gray-400">{fmt(item.reviewed_at)}</td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
-// ─── Rejected View ────────────────────────────────────────────────────────────
-
-function RejectedView({ token }) {
-  const { data = [], isLoading } = useQuery({
-    queryKey: ["admin-rejected"],
-    queryFn: () => fetchRejected(token),
-  });
-  const list = Array.isArray(data) ? data : (data.results ?? []);
-
-  if (isLoading) return <LoadingSkeleton />;
-
-  return (
-    <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-1">Rejected</h1>
-      <p className="text-sm text-gray-500 mb-6">
-        {list.length} record{list.length !== 1 ? "s" : ""}
-      </p>
-
-      <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-        <table className="w-full text-left">
-          <TableHead cols={["Clinic / Test", "Location", "Admin Notes", "Rejected"]} />
-          <tbody className="divide-y divide-gray-50">
-            {list.length === 0 ? (
-              <EmptyRow cols={4} message="No rejected entries." />
-            ) : (
-              list.map((item) => (
-                <tr key={item.id} className="hover:bg-red-50/30 transition-colors">
-                  <td className="px-5 py-4">
-                    <div className="font-semibold text-gray-900">{item.clinic_name}</div>
-                    <div className="text-xs text-gray-500 mt-0.5">{item.test_type}</div>
-                  </td>
-                  <td className="px-5 py-4 text-sm text-gray-600">
-                    {item.city}, {item.region}
-                  </td>
-                  <td className="px-5 py-4 text-sm text-gray-500 max-w-xs">
-                    {item.admin_notes || "—"}
-                  </td>
-                  <td className="px-5 py-4 text-xs text-gray-400">{fmt(item.reviewed_at)}</td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
-// ─── Jobs View ────────────────────────────────────────────────────────────────
-
-const JOB_STATUS_STYLE = {
-  running: "bg-yellow-100 text-yellow-700",
-  done: "bg-green-100 text-green-700",
-  error: "bg-red-100 text-red-700",
-};
-
-function JobsView({ token }) {
-  const qc = useQueryClient();
-  const { data = [], isLoading } = useQuery({
-    queryKey: ["admin-jobs"],
-    queryFn: () => fetchJobs(token),
-  });
-  const list = Array.isArray(data) ? data : (data.results ?? []);
-
-  const runMut = useMutation({
-    mutationFn: () => runScraper(token),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-jobs"] }),
-  });
-
-  if (isLoading) return <LoadingSkeleton />;
-
-  return (
-    <div>
-      <header className="mb-6 flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Scrape Jobs</h1>
-          <p className="text-sm text-gray-500">Automated scraper run history</p>
-        </div>
-        <button
-          onClick={() => runMut.mutate()}
-          disabled={runMut.isPending}
-          className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition disabled:opacity-50"
-        >
-          {runMut.isPending ? "Queuing…" : "Run Scraper"}
-        </button>
-      </header>
-
-      {runMut.isSuccess && (
-        <div className="bg-green-50 text-green-700 text-sm px-4 py-3 rounded-xl mb-4">
-          Scraper job queued successfully.
-        </div>
-      )}
-
-      <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-        <table className="w-full text-left">
-          <TableHead cols={["Triggered By", "Status", "New URLs", "Started", "Finished", "Error"]} />
-          <tbody className="divide-y divide-gray-50">
-            {list.length === 0 ? (
-              <EmptyRow cols={6} message="No jobs yet." />
-            ) : (
-              list.map((job) => (
-                <tr key={job.id} className="hover:bg-gray-50/50 transition-colors">
-                  <td className="px-5 py-4 text-sm font-medium text-gray-700 capitalize">
-                    {job.triggered_by}
-                  </td>
-                  <td className="px-5 py-4">
-                    <span
-                      className={`text-xs font-bold px-2.5 py-1 rounded-full capitalize ${
-                        JOB_STATUS_STYLE[job.status] || "bg-gray-100 text-gray-600"
-                      }`}
-                    >
-                      {job.status}
-                    </span>
-                  </td>
-                  <td className="px-5 py-4 text-sm text-gray-600 font-mono">{job.new_urls ?? 0}</td>
-                  <td className="px-5 py-4 text-xs text-gray-400">
-                    {job.started_at ? new Date(job.started_at).toLocaleString() : "—"}
-                  </td>
-                  <td className="px-5 py-4 text-xs text-gray-400">
-                    {job.finished_at ? new Date(job.finished_at).toLocaleString() : "—"}
-                  </td>
-                  <td className="px-5 py-4 text-xs text-red-500 max-w-xs truncate">
-                    {job.error_msg || "—"}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
-// ─── Add Clinic Form ──────────────────────────────────────────────────────────
-
-const EMPTY_FORM = {
-  clinic_name: "",
-  country: "CA",
-  region: "QC",
-  city: "",
-  address: "",
-  test_type: "",
-  price_raw: "",
-  policy_raw: "",
-  url: "",
-  admin_notes: "",
-};
-
-function AddClinicForm({ token }) {
-  const qc = useQueryClient();
-  const [form, setForm] = useState(EMPTY_FORM);
-  const [success, setSuccess] = useState(false);
-
-  const mut = useMutation({
-    mutationFn: (data) => createManual(token, data),
-    onSuccess: () => {
-      setSuccess(true);
-      setForm(EMPTY_FORM);
-      qc.invalidateQueries({ queryKey: ["admin-pending"] });
-      setTimeout(() => setSuccess(false), 4000);
-    },
-  });
-
-  function set(key, value) {
-    setForm((f) => ({ ...f, [key]: value }));
-  }
-
-  return (
-    <div className="max-w-2xl">
-      <h1 className="text-2xl font-bold text-gray-900 mb-1">Add Clinic Manually</h1>
-      <p className="text-sm text-gray-500 mb-6">Creates a pending record for your review.</p>
-
-      {success && (
-        <div className="bg-green-50 text-green-700 text-sm px-4 py-3 rounded-xl mb-4">
-          Added to pending queue.
-        </div>
-      )}
-      {mut.isError && (
-        <div className="bg-red-50 text-red-700 text-sm px-4 py-3 rounded-xl mb-4">
-          {JSON.stringify(mut.error?.response?.data)}
-        </div>
-      )}
-
-      <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 space-y-4">
-        <div className="grid grid-cols-2 gap-4">
-          <Field label="Clinic Name" value={form.clinic_name} onChange={(v) => set("clinic_name", v)} />
-          <Field label="Test Type" value={form.test_type} onChange={(v) => set("test_type", v)} />
-        </div>
-
-        <div className="grid grid-cols-3 gap-4">
-          <div>
-            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Country</label>
-            <select
-              value={form.country}
-              onChange={(e) => set("country", e.target.value)}
-              className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="CA">CA</option>
-              <option value="US">US</option>
-            </select>
-          </div>
-          <Field label="Region / Province" value={form.region} onChange={(v) => set("region", v)} />
-          <Field label="City" value={form.city} onChange={(v) => set("city", v)} />
-        </div>
-
-        <Field label="Address" value={form.address} onChange={(v) => set("address", v)} />
-        <Field label="Source URL" value={form.url} onChange={(v) => set("url", v)} type="url" />
-
-        <div className="grid grid-cols-2 gap-4">
-          <Field label="Price (raw)" value={form.price_raw} onChange={(v) => set("price_raw", v)} />
-          <Field label="Policy / Notes" value={form.policy_raw} onChange={(v) => set("policy_raw", v)} />
-        </div>
-
-        <Field
-          label="Admin Notes"
-          value={form.admin_notes}
-          onChange={(v) => set("admin_notes", v)}
-          textarea
-        />
-
-        <div className="pt-2">
-          <button
-            onClick={() => mut.mutate(form)}
-            disabled={mut.isPending || !form.clinic_name || !form.url}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-xl transition disabled:opacity-50"
-          >
-            {mut.isPending ? "Adding…" : "Add to Queue"}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Field({ label, value, onChange, type = "text", textarea = false }) {
-  const cls =
-    "mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500";
-  return (
-    <div>
-      <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{label}</label>
-      {textarea ? (
-        <textarea
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          rows={3}
-          className={cls + " resize-none"}
-        />
-      ) : (
-        <input type={type} value={value} onChange={(e) => onChange(e.target.value)} className={cls} />
-      )}
-    </div>
-  );
-}
-
-// ─── Sidebar ──────────────────────────────────────────────────────────────────
-
-const NAV = [
-  { id: "pending", label: "Pending Queue" },
-  { id: "accepted", label: "Published" },
-  { id: "rejected", label: "Rejected" },
-  { id: "jobs", label: "Scrape Jobs" },
-  { id: "add", label: "Add Clinic" },
-];
-
-function Sidebar({ view, setView, onLogout }) {
-  return (
-    <aside className="w-56 bg-white border-r border-gray-200 flex flex-col flex-shrink-0 min-h-screen">
-      <div className="px-6 py-5 border-b border-gray-100">
-        <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-0.5">QHF</p>
-        <h2 className="text-lg font-bold text-blue-700">Admin</h2>
-      </div>
-      <nav className="flex-1 p-3 space-y-0.5">
-        {NAV.map(({ id, label }) => (
-          <button
-            key={id}
-            onClick={() => setView(id)}
-            className={`w-full text-left px-3 py-2.5 text-sm rounded-xl transition font-medium ${
-              view === id
-                ? "bg-blue-50 text-blue-700 font-semibold"
-                : "text-gray-600 hover:bg-gray-50"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
-      <div className="p-3 border-t border-gray-100">
-        <button
-          onClick={onLogout}
-          className="w-full text-left px-3 py-2.5 text-sm text-gray-400 hover:text-red-500 rounded-xl transition"
-        >
-          Sign out
-        </button>
-      </div>
-    </aside>
-  );
-}
-
-// ─── Root ─────────────────────────────────────────────────────────────────────
+// ─── Root ───────────────────────────────────────────────────────────────────────
 
 export default function AdminDashboard() {
   const [token, setToken] = useState(() => localStorage.getItem("admin_access_token"));
   const [view, setView] = useState("pending");
+
+  const { data: pendingData = [] } = useQuery({
+    queryKey: ["admin-pending"],
+    queryFn: () => fetchPending(token),
+    enabled: !!token,
+  });
+  const pendingCount = (Array.isArray(pendingData) ? pendingData : (pendingData.results ?? [])).length;
 
   if (!token) return <LoginForm onLogin={setToken} />;
 
@@ -571,18 +763,26 @@ export default function AdminDashboard() {
   }
 
   const VIEWS = {
-    pending: <PendingView token={token} />,
+    pending:  <PendingView token={token} />,
     accepted: <AcceptedView token={token} />,
     rejected: <RejectedView token={token} />,
-    jobs: <JobsView token={token} />,
-    add: <AddClinicForm token={token} />,
+    jobs:     <JobsView token={token} />,
+    add:      <AddClinicForm token={token} />,
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
-      <Sidebar view={view} setView={setView} onLogout={handleLogout} />
+    <div className="min-h-screen bg-background flex">
+      <Toaster position="top-right" richColors closeButton />
+      <Sidebar
+        view={view}
+        setView={setView}
+        onLogout={handleLogout}
+        counts={{ pending: pendingCount }}
+      />
       <main className="flex-1 p-8 overflow-auto">
-        <div className="max-w-6xl mx-auto">{VIEWS[view]}</div>
+        <div className="max-w-5xl mx-auto">
+          {VIEWS[view]}
+        </div>
       </main>
     </div>
   );
