@@ -30,6 +30,8 @@ function paramsFromSearch(sp) {
   };
 }
 
+const PAGE_SIZE = 20;
+
 export default function HomePage() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -37,22 +39,25 @@ export default function HomePage() {
   const [draft, setDraft] = useState(paramsFromSearch(searchParams));
   const [committed, setCommitted] = useState(paramsFromSearch(searchParams));
   const [showFilters, setShowFilters] = useState(false);
+  const [page, setPage] = useState(Number(searchParams.get("page")) || 1);
 
   const { data: rawTestTypes } = useQuery({ queryKey: ["test-types"], queryFn: fetchTestTypes });
   const testTypes = Array.isArray(rawTestTypes) ? rawTestTypes : (rawTestTypes?.results ?? []);
 
-  const { data: clinics = [], isLoading } = useQuery({
-    queryKey: ["clinics", committed],
-    queryFn: () => fetchClinics(committed),
+  const { data: clinics = {}, isLoading } = useQuery({
+    queryKey: ["clinics", committed, page],
+    queryFn: () => fetchClinics({ ...committed, page }),
   });
 
   useEffect(() => {
     const next = {};
     Object.entries(committed).forEach(([k, v]) => { if (v) next[k] = v; });
+    if (page > 1) next.page = String(page);
     setSearchParams(next, { replace: true });
-  }, [committed]);
+  }, [committed, page]);
 
   const handleSearch = () => {
+    setPage(1);
     setCommitted({ ...draft });
   };
 
@@ -62,6 +67,7 @@ export default function HomePage() {
 
   const list = Array.isArray(clinics) ? clinics : clinics.results ?? [];
   const count = Array.isArray(clinics) ? clinics.length : clinics.count ?? 0;
+  const totalPages = Math.ceil(count / PAGE_SIZE);
 
   const activeFilterCount = [
     committed.province,
@@ -203,6 +209,28 @@ export default function HomePage() {
             <ClinicCard key={clinic.id} clinic={clinic} />
           ))}
         </div>
+
+        {totalPages > 1 && (
+          <div className="flex items-center justify-center gap-3 mt-8">
+            <button
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page <= 1}
+              className="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-xl shadow-sm hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+            >
+              ← {t("pagination.prev")}
+            </button>
+            <span className="text-sm text-gray-500">
+              {t("pagination.page_of", { page, total: totalPages })}
+            </span>
+            <button
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={page >= totalPages}
+              className="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-xl shadow-sm hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+            >
+              {t("pagination.next")} →
+            </button>
+          </div>
+        )}
       </section>
     </div>
   );

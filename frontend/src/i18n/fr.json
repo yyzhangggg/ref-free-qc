@@ -13,8 +13,8 @@
     "city_placeholder": "Filtrer par ville",
     "test_placeholder": "Filtrer par type de test",
     "button": "Rechercher",
-    "results_count": "{{count}} clinique trouvée",
-    "results_count_plural": "{{count}} cliniques trouvées",
+    "results_count_one": "{{count}} clinique trouvée",
+    "results_count_other": "{{count}} cliniques trouvées",
     "no_results": "Aucune clinique trouvée."
   },
   "filter": {
@@ -49,6 +49,11 @@
     "submit_button": "Soumettre",
     "success": "Merci! Votre soumission a été reçue et sera examinée.",
     "error": "Une erreur s'est produite. Veuillez réessayer."
+  },
+  "pagination": {
+    "prev": "Précédent",
+    "next": "Suivant",
+    "page_of": "Page {{page}} sur {{total}}"
   },
   "lang": {
     "en": "English",

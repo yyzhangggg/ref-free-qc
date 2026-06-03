@@ -13,8 +13,8 @@
     "city_placeholder": "Filter by city",
     "test_placeholder": "Filter by test type",
     "button": "Search",
-    "results_count": "{{count}} clinic found",
-    "results_count_plural": "{{count}} clinics found",
+    "results_count_one": "{{count}} clinic found",
+    "results_count_other": "{{count}} clinics found",
     "no_results": "No clinics found matching your search."
   },
   "filter": {
@@ -49,6 +49,11 @@
     "submit_button": "Submit",
     "success": "Thank you! Your submission has been received and will be reviewed.",
     "error": "Something went wrong. Please try again."
+  },
+  "pagination": {
+    "prev": "Previous",
+    "next": "Next",
+    "page_of": "Page {{page}} of {{total}}"
   },
   "lang": {
     "en": "English",
