@@ -1,3 +1,4 @@
+import django_filters
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -9,12 +10,23 @@ from .serializers import (
 )
 
 
+class ClinicFilter(django_filters.FilterSet):
+    city     = django_filters.CharFilter(lookup_expr='icontains')
+    province = django_filters.CharFilter(field_name='region', lookup_expr='iexact')
+    country  = django_filters.CharFilter(lookup_expr='iexact')
+    test_type = django_filters.CharFilter(lookup_expr='iexact')
+
+    class Meta:
+        model  = ClinicPublished
+        fields = ['city', 'country', 'province', 'test_type']
+
+
 class ClinicListView(generics.ListAPIView):
-    serializer_class  = ClinicPublishedSerializer
+    serializer_class   = ClinicPublishedSerializer
     permission_classes = [AllowAny]
-    filterset_fields  = ['country', 'city', 'region', 'test_type']
-    search_fields     = ['clinic_name', 'test_type', 'city']
-    ordering_fields   = ['city', 'clinic_name', 'published_at']
+    filterset_class    = ClinicFilter
+    search_fields      = ['clinic_name', 'test_type', 'city']
+    ordering_fields    = ['city', 'clinic_name', 'published_at']
 
     def get_queryset(self):
         return ClinicPublished.objects.filter(is_active=True)

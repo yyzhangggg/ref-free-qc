@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { fetchClinics, fetchTestTypes } from "../api/clinics";
 import ClinicCard from "../components/ClinicCard";
-import PriceRangeSlider from "../components/PriceRangeSlider";
 
 const PROVINCES = [
   { code: "AB", name: "Alberta" },
@@ -22,16 +21,12 @@ const PROVINCES = [
   { code: "YT", name: "Yukon" },
 ];
 
-const PRICE_MAX = 500;
-
 function paramsFromSearch(sp) {
   return {
     search: sp.get("search") || "",
     city: sp.get("city") || "",
     province: sp.get("province") || "",
     test_type: sp.get("test_type") || "",
-    min_price: sp.get("min_price") || "",
-    max_price: sp.get("max_price") || "",
   };
 }
 
@@ -42,8 +37,6 @@ export default function HomePage() {
   const [draft, setDraft] = useState(paramsFromSearch(searchParams));
   const [committed, setCommitted] = useState(paramsFromSearch(searchParams));
   const [showFilters, setShowFilters] = useState(false);
-  const [priceMin, setPriceMin] = useState(Number(draft.min_price) || 0);
-  const [priceMax, setPriceMax] = useState(Number(draft.max_price) || PRICE_MAX);
 
   const { data: rawTestTypes } = useQuery({ queryKey: ["test-types"], queryFn: fetchTestTypes });
   const testTypes = Array.isArray(rawTestTypes) ? rawTestTypes : (rawTestTypes?.results ?? []);
@@ -60,12 +53,7 @@ export default function HomePage() {
   }, [committed]);
 
   const handleSearch = () => {
-    const next = {
-      ...draft,
-      min_price: priceMin > 0 ? String(priceMin) : "",
-      max_price: priceMax < PRICE_MAX ? String(priceMax) : "",
-    };
-    setCommitted(next);
+    setCommitted({ ...draft });
   };
 
   const handleKeyDown = (e) => {
@@ -78,8 +66,6 @@ export default function HomePage() {
   const activeFilterCount = [
     committed.province,
     committed.test_type,
-    committed.min_price,
-    committed.max_price,
   ].filter(Boolean).length;
 
   return (
@@ -179,20 +165,6 @@ export default function HomePage() {
                   <option key={tt.slug} value={tt.slug}>{tt.name}</option>
                 ))}
               </select>
-            </div>
-
-            {/* Price range */}
-            <div className="flex flex-col gap-1 min-w-[220px] flex-1">
-              <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                {t("filter.price_range")}
-              </label>
-              <PriceRangeSlider
-                minVal={priceMin}
-                maxVal={priceMax}
-                absMax={PRICE_MAX}
-                onMinChange={setPriceMin}
-                onMaxChange={setPriceMax}
-              />
             </div>
 
             {/* Search button */}

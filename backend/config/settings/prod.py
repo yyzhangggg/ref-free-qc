@@ -3,6 +3,12 @@ from .base import *  # noqa
 
 ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '').split(',')
 
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get('CSRF_TRUSTED_ORIGINS', 'https://ref-free-health.up.railway.app').split(',')
+    if origin.strip()
+]
+
 DEBUG = False
 
 # Railway 已经处理 HTTPS，不需要 Django 再重定向
