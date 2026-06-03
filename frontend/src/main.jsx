@@ -13,7 +13,7 @@ import { useTranslation } from "react-i18next";
 
 const queryClient = new QueryClient();
 
-function Layout() {
+function PublicLayout() {
   const { t } = useTranslation();
   return (
     <>
@@ -32,7 +32,6 @@ function Layout() {
           <Route path="/" element={<HomePage />} />
           <Route path="/clinics/:id" element={<ClinicDetailPage />} />
           <Route path="/submit" element={<SubmitPage />} />
-          <Route path="/admin" element={<AdminDashboard />} />
         </Routes>
       </main>
     </>
@@ -43,7 +42,10 @@ ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <Layout />
+        <Routes>
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/*" element={<PublicLayout />} />
+        </Routes>
       </BrowserRouter>
     </QueryClientProvider>
   </React.StrictMode>

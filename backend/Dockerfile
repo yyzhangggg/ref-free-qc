@@ -15,4 +15,4 @@ COPY . .
 
 EXPOSE 8080
 
-CMD ["sh", "-c", "python manage.py collectstatic --noinput && gunicorn qhf.wsgi:application --bind 0.0.0.0:8080 --workers 2"]
+CMD ["sh", "-c", "DJANGO_SETTINGS_MODULE=config.settings.prod python manage.py collectstatic --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8080 --workers 2 --timeout 120"]
