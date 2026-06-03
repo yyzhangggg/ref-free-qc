@@ -53,6 +53,13 @@ class PublicClinicSubmissionSerializer(serializers.Serializer):
     source_url = serializers.URLField(required=False, allow_blank=True, max_length=500)
     notes = serializers.CharField(required=False, allow_blank=True)
 
+    def to_representation(self, instance):
+        return {
+            'id': instance.id,
+            'status': instance.status,
+            'clinic_name': instance.clinic_name,
+        }
+
     def create(self, validated_data):
         submitter_name = validated_data.get('submitter_name', '')
         submitter_email = validated_data.get('submitter_email', '')
