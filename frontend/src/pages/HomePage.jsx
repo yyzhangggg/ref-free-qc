@@ -4,6 +4,9 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { fetchClinics, fetchTestTypes } from "../api/clinics";
 import ClinicCard from "../components/ClinicCard";
+import PriceRangeSlider from "../components/PriceRangeSlider";
+
+const PRICE_MAX = 1000;
 
 const PROVINCES = [
   { code: "AB", name: "Alberta" },
@@ -27,6 +30,8 @@ function paramsFromSearch(sp) {
     city: sp.get("city") || "",
     province: sp.get("province") || "",
     test_type: sp.get("test_type") || "",
+    min_price: sp.get("min_price") || "",
+    max_price: sp.get("max_price") || "",
   };
 }
 
@@ -40,6 +45,8 @@ export default function HomePage() {
   const [committed, setCommitted] = useState(paramsFromSearch(searchParams));
   const [showFilters, setShowFilters] = useState(false);
   const [page, setPage] = useState(Number(searchParams.get("page")) || 1);
+  const [priceMin, setPriceMin] = useState(Number(searchParams.get("min_price")) || 0);
+  const [priceMax, setPriceMax] = useState(Number(searchParams.get("max_price")) || PRICE_MAX);
 
   const { data: rawTestTypes } = useQuery({ queryKey: ["test-types"], queryFn: fetchTestTypes });
   const testTypes = Array.isArray(rawTestTypes) ? rawTestTypes : (rawTestTypes?.results ?? []);
@@ -58,7 +65,11 @@ export default function HomePage() {
 
   const handleSearch = () => {
     setPage(1);
-    setCommitted({ ...draft });
+    setCommitted({
+      ...draft,
+      min_price: priceMin > 0 ? String(priceMin) : "",
+      max_price: priceMax < PRICE_MAX ? String(priceMax) : "",
+    });
   };
 
   const handleKeyDown = (e) => {

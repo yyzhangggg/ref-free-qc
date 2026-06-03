@@ -1,4 +1,5 @@
 import django_filters
+from django.db.models import Q
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -9,16 +10,35 @@ from .serializers import (
     TestTypeSerializer,
 )
 
+CANONICAL_TEST_TYPES = [
+    {'slug': 'blood',       'name': 'Blood Tests'},
+    {'slug': 'thyroid',     'name': 'Thyroid Panel'},
+    {'slug': 'sti',         'name': 'STI / Sexual Health'},
+    {'slug': 'vitamin',     'name': 'Vitamin D'},
+    {'slug': 'cholesterol', 'name': 'Cholesterol Panel'},
+    {'slug': 'hormone',     'name': 'Hormone Panel'},
+    {'slug': 'heavy',       'name': 'Heavy Metals'},
+    {'slug': 'allergy',     'name': 'Food Allergy Panel'},
+]
+
 
 class ClinicFilter(django_filters.FilterSet):
-    city     = django_filters.CharFilter(lookup_expr='icontains')
-    province = django_filters.CharFilter(field_name='region', lookup_expr='iexact')
-    country  = django_filters.CharFilter(lookup_expr='iexact')
-    test_type = django_filters.CharFilter(lookup_expr='iexact')
+    city      = django_filters.CharFilter(lookup_expr='icontains')
+    province  = django_filters.CharFilter(field_name='region', lookup_expr='iexact')
+    country   = django_filters.CharFilter(lookup_expr='iexact')
+    test_type = django_filters.CharFilter(lookup_expr='icontains')
+    min_price = django_filters.NumberFilter(method='filter_min_price')
+    max_price = django_filters.NumberFilter(method='filter_max_price')
 
     class Meta:
         model  = ClinicPublished
-        fields = ['city', 'country', 'province', 'test_type']
+        fields = ['city', 'country', 'province', 'test_type', 'min_price', 'max_price']
+
+    def filter_min_price(self, queryset, name, value):
+        return queryset.filter(Q(price_cad__isnull=True) | Q(price_cad__gte=value))
+
+    def filter_max_price(self, queryset, name, value):
+        return queryset.filter(Q(price_cad__isnull=True) | Q(price_cad__lte=value))
 
 
 class ClinicListView(generics.ListAPIView):
@@ -41,26 +61,21 @@ class ClinicDetailView(generics.RetrieveAPIView):
 
 
 class TestTypeListView(generics.ListAPIView):
-    serializer_class = TestTypeSerializer
+    serializer_class   = TestTypeSerializer
     permission_classes = [AllowAny]
-    pagination_class = None
+    pagination_class   = None
 
     def list(self, request, *args, **kwargs):
-        names = (
-            ClinicPublished.objects
-            .filter(is_active=True)
-            .exclude(test_type='')
-            .values_list('test_type', flat=True)
-            .distinct()
-            .order_by('test_type')
-        )
-        serializer = self.get_serializer(
-            [{'slug': name, 'name': name} for name in names],
-            many=True,
-        )
-        return Response(serializer.data)
+        active = []
+        for ct in CANONICAL_TEST_TYPES:
+            if ClinicPublished.objects.filter(
+                is_active=True,
+                test_type__icontains=ct['slug'],
+            ).exists():
+                active.append(ct)
+        return Response(active)
 
 
 class PublicClinicSubmissionView(generics.CreateAPIView):
-    serializer_class = PublicClinicSubmissionSerializer
+    serializer_class   = PublicClinicSubmissionSerializer
     permission_classes = [AllowAny]

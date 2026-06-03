@@ -66,6 +66,7 @@ class ClinicPublished(models.Model):
     lng         = models.FloatField(null=True, blank=True)
     test_type   = models.CharField(max_length=200)
     price       = models.CharField(max_length=200, blank=True)
+    price_cad   = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
     policy      = models.TextField(blank=True)
     url         = models.URLField(max_length=500, blank=True)
     is_active   = models.BooleanField(default=True)
