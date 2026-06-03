@@ -231,7 +231,7 @@ export default function HomePage() {
           <p className="text-gray-400 text-sm">{t("search.no_results")}</p>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid gap-5" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>
           {list.map((clinic) => (
             <ClinicCard key={clinic.id} clinic={clinic} />
           ))}
