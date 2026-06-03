@@ -3,13 +3,85 @@ from .models import ClinicPublished, ClinicRaw, ScrapeJob
 
 
 class ClinicPublishedSerializer(serializers.ModelSerializer):
+    name = serializers.CharField(source='clinic_name', read_only=True)
+    province = serializers.CharField(source='region', read_only=True)
+    website = serializers.URLField(source='url', read_only=True)
+    min_price = serializers.SerializerMethodField()
+    tests = serializers.SerializerMethodField()
+
     class Meta:
         model  = ClinicPublished
         fields = [
             'id', 'clinic_name', 'country', 'region', 'city',
             'address', 'lat', 'lng', 'test_type', 'price',
-            'policy', 'url', 'published_at',
+            'policy', 'url', 'published_at', 'name', 'province',
+            'website', 'min_price', 'tests',
         ]
+
+    def get_min_price(self, obj):
+        return None
+
+    def get_tests(self, obj):
+        return [
+            {
+                'id': f'{obj.id}:test',
+                'test_type': {
+                    'slug': obj.test_type,
+                    'name': obj.test_type,
+                },
+                'price_cad': None,
+                'price_notes': obj.price,
+                'requires_referral': False,
+            }
+        ] if obj.test_type else []
+
+
+class TestTypeSerializer(serializers.Serializer):
+    slug = serializers.CharField()
+    name = serializers.CharField()
+
+
+class PublicClinicSubmissionSerializer(serializers.Serializer):
+    id = serializers.UUIDField(read_only=True)
+    submitter_name = serializers.CharField(required=False, allow_blank=True, max_length=255)
+    submitter_email = serializers.EmailField(required=False, allow_blank=True)
+    clinic_name = serializers.CharField(max_length=300)
+    address = serializers.CharField(required=False, allow_blank=True, max_length=300)
+    website = serializers.URLField(required=False, allow_blank=True, max_length=500)
+    phone = serializers.CharField(required=False, allow_blank=True, max_length=100)
+    tests_offered = serializers.CharField(required=False, allow_blank=True)
+    source_url = serializers.URLField(required=False, allow_blank=True, max_length=500)
+    notes = serializers.CharField(required=False, allow_blank=True)
+
+    def create(self, validated_data):
+        submitter_name = validated_data.get('submitter_name', '')
+        submitter_email = validated_data.get('submitter_email', '')
+        phone = validated_data.get('phone', '')
+        notes = validated_data.get('notes', '')
+
+        admin_notes = '\n'.join(
+            part for part in [
+                f'Submitter name: {submitter_name}' if submitter_name else '',
+                f'Submitter email: {submitter_email}' if submitter_email else '',
+                f'Phone: {phone}' if phone else '',
+                notes,
+            ] if part
+        )
+
+        return ClinicRaw.objects.create(
+            source='manual',
+            status='pending',
+            clinic_name=validated_data['clinic_name'],
+            country='CA',
+            region='',
+            city='',
+            address=validated_data.get('address', ''),
+            test_type=validated_data.get('tests_offered', '') or 'Unspecified',
+            price_raw='',
+            policy_raw='Public submission',
+            url=validated_data.get('source_url') or validated_data.get('website', ''),
+            admin_notes=admin_notes,
+        )
 
 
 class ClinicRawAdminSerializer(serializers.ModelSerializer):
