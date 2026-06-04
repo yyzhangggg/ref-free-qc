@@ -20,14 +20,24 @@ def extract_with_ai(html: str, url: str) -> dict | None:
 Extract clinic information from this webpage HTML.
 Return ONLY a JSON object with these exact keys:
   clinic_name, country (CA or US), region, city, address,
-  test_type, price_raw, policy_raw, url
+  test_type, price_raw, policy_raw, url,
+  path (1=direct walk-in no consult needed, 2=virtual consult required, 3=out-of-province lab, null if unclear),
+  home_visit (true or false),
+  consult_wait_minutes (integer minutes or null),
+  results_hours (integer hours until results or null),
+  insurance_coverage (short string or empty string),
+  restrictions_json (array of restriction objects — each has: type, label_en, label_fr, label_zh, severity),
+  notes_en (short English note or empty string),
+  notes_fr (short French note or empty string),
+  notes_zh (short Chinese note or empty string)
 
 Rules:
-- country must be "CA" or "US" — skip if neither
-- If no-referral status is unclear, still include the clinic
+- country must be "CA" or "US" — return null if neither
 - price_raw: use "Free" if free, dollar amount if listed, "N/A" if unknown
 - policy_raw: opening hours and days as a short string
-- Return null if this is clearly not a clinic page
+- restrictions_json severity: "warning" = hard constraint, "info" = soft note
+- restrictions_json type: "days", "province", "age", "fasting", or "other"
+- Return null if this is clearly not a clinic or health-testing page
 
 URL: {url}
 HTML:

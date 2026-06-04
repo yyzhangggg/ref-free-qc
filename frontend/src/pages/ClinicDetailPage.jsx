@@ -20,8 +20,8 @@ export default function ClinicDetailPage() {
     <div className="max-w-3xl mx-auto px-4 py-8">
       <Link to="/" className="text-sm text-blue-600 hover:underline mb-4 inline-block">← Back</Link>
 
-      <h1 className="text-2xl font-bold text-gray-900 mb-1">{clinic.name}</h1>
-      <p className="text-gray-500 mb-4">{clinic.city}, {clinic.province}</p>
+      <h1 className="text-2xl font-bold text-gray-900 mb-1">{clinic.clinic_name}</h1>
+      <p className="text-gray-500 mb-4">{clinic.city}, {clinic.region}</p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 text-sm text-gray-700">
         {clinic.address && (
@@ -29,9 +29,9 @@ export default function ClinicDetailPage() {
         )}
       </div>
 
-      {clinic.website && (
+      {clinic.url && (
         <a
-          href={clinic.website}
+          href={clinic.url}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-block mb-8 bg-blue-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-blue-700"

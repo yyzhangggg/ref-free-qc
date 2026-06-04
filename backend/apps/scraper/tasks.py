@@ -13,15 +13,24 @@ def run_scrape_job(self, triggered_by='cron'):
         existing = set(ClinicRaw.objects.values_list('url', flat=True))
         new_urls = [u for u in urls if u not in existing]
 
+        CLINICRAW_FIELDS = {
+            'clinic_name', 'country', 'region', 'city', 'address',
+            'test_type', 'price_raw', 'policy_raw', 'url',
+            'path', 'home_visit', 'consult_wait_minutes', 'results_hours',
+            'insurance_coverage', 'restrictions_json',
+            'notes_en', 'notes_fr', 'notes_zh',
+        }
+
         count = 0
         for url in new_urls:
             data = scrape_and_extract(url)
             if data:
+                clean = {k: v for k, v in data.items() if k in CLINICRAW_FIELDS}
                 ClinicRaw.objects.create(
                     job=job,
                     source='scraper',
                     status='pending',
-                    **data,
+                    **clean,
                 )
                 count += 1
 

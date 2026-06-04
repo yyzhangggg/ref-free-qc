@@ -1,5 +1,4 @@
 import django_filters
-from django.db.models import Q
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -27,18 +26,20 @@ class ClinicFilter(django_filters.FilterSet):
     province  = django_filters.CharFilter(field_name='region', lookup_expr='iexact')
     country   = django_filters.CharFilter(lookup_expr='iexact')
     test_type = django_filters.CharFilter(lookup_expr='icontains')
+    path      = django_filters.NumberFilter()
     min_price = django_filters.NumberFilter(method='filter_min_price')
     max_price = django_filters.NumberFilter(method='filter_max_price')
+    home_visit = django_filters.BooleanFilter()
 
     class Meta:
         model  = ClinicPublished
-        fields = ['city', 'country', 'province', 'test_type', 'min_price', 'max_price']
+        fields = ['city', 'country', 'province', 'test_type', 'path', 'home_visit', 'min_price', 'max_price']
 
     def filter_min_price(self, queryset, name, value):
-        return queryset.filter(Q(price_cad__isnull=True) | Q(price_cad__gte=value))
+        return queryset.filter(price_cad__isnull=False, price_cad__gte=value)
 
     def filter_max_price(self, queryset, name, value):
-        return queryset.filter(Q(price_cad__isnull=True) | Q(price_cad__lte=value))
+        return queryset.filter(price_cad__isnull=False, price_cad__lte=value)
 
 
 class ClinicListView(generics.ListAPIView):

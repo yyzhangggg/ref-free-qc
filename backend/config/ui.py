@@ -222,11 +222,11 @@ function renderClinics() {
   results.innerHTML = state.clinics.map(clinic => `
     <article class="clinic">
       <span class="tag">No referral focus</span>
-      <h3>${escapeHtml(clinic.name || clinic.clinic_name)}</h3>
-      <div class="muted">${escapeHtml(clinic.city)}${clinic.province || clinic.region ? ", " + escapeHtml(clinic.province || clinic.region) : ""}</div>
+      <h3>${escapeHtml(clinic.clinic_name)}</h3>
+      <div class="muted">${escapeHtml(clinic.city)}${clinic.region ? ", " + escapeHtml(clinic.region) : ""}</div>
       <div>${escapeHtml(clinic.test_type || clinic.tests?.[0]?.test_type?.name || "Health test")}</div>
       <div class="actions" style="margin-top:auto;">
-        ${clinic.website || clinic.url ? `<a href="${escapeHtml(clinic.website || clinic.url)}" target="_blank" rel="noreferrer"><button class="secondary">Visit Site</button></a>` : ""}
+        ${clinic.url ? `<a href="${escapeHtml(clinic.url)}" target="_blank" rel="noreferrer"><button class="secondary">Visit Site</button></a>` : ""}
       </div>
     </article>
   `).join("");

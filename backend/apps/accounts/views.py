@@ -84,7 +84,7 @@ class TokenRefreshView(APIView):
                 user = User.objects.get(id=payload['user_id'], is_active=True)
                 actual_role   = payload.get('role', role)
                 access_secret = settings.JWT_SECRET_USER if actual_role == 'user' else settings.JWT_SECRET_ADMIN
-                now = datetime.datetime.utcnow()
+                now = datetime.datetime.now(tz=datetime.timezone.utc)
                 access_payload = {
                     'user_id': str(user.id),
                     'role':    actual_role,

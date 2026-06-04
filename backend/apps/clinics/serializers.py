@@ -3,9 +3,6 @@ from .models import ClinicPublished, ClinicRaw, ScrapeJob
 
 
 class ClinicPublishedSerializer(serializers.ModelSerializer):
-    name = serializers.CharField(source='clinic_name', read_only=True)
-    province = serializers.CharField(source='region', read_only=True)
-    website = serializers.URLField(source='url', read_only=True)
     min_price = serializers.SerializerMethodField()
     tests = serializers.SerializerMethodField()
 
@@ -13,27 +10,28 @@ class ClinicPublishedSerializer(serializers.ModelSerializer):
         model  = ClinicPublished
         fields = [
             'id', 'clinic_name', 'country', 'region', 'city',
-            'address', 'lat', 'lng', 'test_type', 'price',
-            'policy', 'url', 'published_at', 'name', 'province',
-            'website', 'min_price', 'tests',
+            'address', 'lat', 'lng', 'test_type', 'price', 'price_cad',
+            'policy', 'url', 'path', 'home_visit', 'consult_wait_minutes',
+            'results_hours', 'insurance_coverage', 'restrictions_json',
+            'notes_en', 'notes_fr', 'notes_zh', 'published_at',
+            'min_price', 'tests',
         ]
 
     def get_min_price(self, obj):
         return float(obj.price_cad) if obj.price_cad is not None else None
 
     def get_tests(self, obj):
+        if not obj.test_type:
+            return []
         return [
             {
                 'id': f'{obj.id}:test',
-                'test_type': {
-                    'slug': obj.test_type,
-                    'name': obj.test_type,
-                },
+                'test_type': {'slug': obj.test_type, 'name': obj.test_type},
                 'price_cad': float(obj.price_cad) if obj.price_cad is not None else None,
                 'price_notes': obj.price,
                 'requires_referral': False,
             }
-        ] if obj.test_type else []
+        ]
 
 
 class TestTypeSerializer(serializers.Serializer):
