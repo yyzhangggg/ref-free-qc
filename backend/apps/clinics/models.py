@@ -41,7 +41,8 @@ class ClinicRaw(models.Model):
     price_raw   = models.CharField(max_length=200, blank=True)
     policy_raw  = models.TextField(blank=True)
     url         = models.URLField(max_length=500, blank=True)
-    admin_notes = models.TextField(blank=True)
+    admin_notes      = models.TextField(blank=True)
+    rejection_reason = models.TextField(blank=True)
 
     scraped_at  = models.DateTimeField(auto_now_add=True)
     reviewed_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL)

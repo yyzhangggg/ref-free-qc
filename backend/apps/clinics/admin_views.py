@@ -87,9 +87,10 @@ class RejectView(APIView):
 
     def post(self, request, pk):
         raw = get_object_or_404(ClinicRaw, pk=pk)
-        raw.status      = 'rejected'
-        raw.reviewed_by = request.user
-        raw.reviewed_at = timezone.now()
+        raw.status           = 'rejected'
+        raw.reviewed_by      = request.user
+        raw.reviewed_at      = timezone.now()
+        raw.rejection_reason = request.data.get('rejection_reason', '')
         raw.save()
         return Response({'status': 'rejected'})
 

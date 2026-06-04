@@ -19,7 +19,7 @@ class ClinicPublishedSerializer(serializers.ModelSerializer):
         ]
 
     def get_min_price(self, obj):
-        return None
+        return float(obj.price_cad) if obj.price_cad is not None else None
 
     def get_tests(self, obj):
         return [
@@ -29,7 +29,7 @@ class ClinicPublishedSerializer(serializers.ModelSerializer):
                     'slug': obj.test_type,
                     'name': obj.test_type,
                 },
-                'price_cad': None,
+                'price_cad': float(obj.price_cad) if obj.price_cad is not None else None,
                 'price_notes': obj.price,
                 'requires_referral': False,
             }

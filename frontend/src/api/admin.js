@@ -24,8 +24,8 @@ export const fetchJobs = (token) =>
 export const acceptClinic = (token, id) =>
   api.post(`/api/admin/clinics/${id}/accept/`, {}, auth(token)).then((r) => r.data);
 
-export const rejectClinic = (token, id) =>
-  api.post(`/api/admin/clinics/${id}/reject/`, {}, auth(token)).then((r) => r.data);
+export const rejectClinic = (token, id, reason = '') =>
+  api.post(`/api/admin/clinics/${id}/reject/`, { rejection_reason: reason }, auth(token)).then((r) => r.data);
 
 export const createManual = (token, data) =>
   api.post("/api/admin/clinics/manual/", data, auth(token)).then((r) => r.data);

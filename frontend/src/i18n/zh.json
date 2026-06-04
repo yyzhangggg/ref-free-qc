@@ -1,0 +1,63 @@
+{
+  "nav": {
+    "home": "首页",
+    "submit": "提交诊所"
+  },
+  "hero": {
+    "badge": "无需转诊",
+    "title": "在加拿大寻找自费医疗检测",
+    "subtitle": "搜索数百家无需医生转诊即可提供化验检测的诊所——比较价格并直接预约。"
+  },
+  "search": {
+    "placeholder": "按检测名称或诊所搜索…",
+    "city_placeholder": "按城市筛选",
+    "test_placeholder": "按检测类型筛选",
+    "button": "搜索",
+    "results_count_one": "找到 {{count}} 家诊所",
+    "results_count_other": "找到 {{count}} 家诊所",
+    "no_results": "未找到符合条件的诊所。"
+  },
+  "filter": {
+    "button": "筛选",
+    "province": "省份",
+    "test_type": "检测类型",
+    "price_range": "价格范围（加元）",
+    "all_provinces": "所有省份",
+    "all_tests": "所有检测类型",
+    "search": "搜索"
+  },
+  "clinic": {
+    "no_referral": "无需转诊",
+    "call_for_pricing": "致电询价",
+    "view_details": "查看详情",
+    "website": "访问官网",
+    "from": "起价 ${{price}}",
+    "all_tests": "提供的所有检测",
+    "phone": "电话",
+    "address": "地址",
+    "city": "城市"
+  },
+  "submit": {
+    "title": "提交诊所",
+    "description": "知道一家无需转诊即可提供自费检测的诊所？请告诉我们！",
+    "clinic_name": "诊所名称",
+    "address": "地址",
+    "phone": "电话",
+    "website": "官网",
+    "tests_offered": "提供的检测（请描述）",
+    "source_url": "来源链接（您在哪里找到这些信息）",
+    "submit_button": "提交",
+    "success": "感谢！您的提交已收到，我们将进行审核。",
+    "error": "出现错误，请重试。"
+  },
+  "pagination": {
+    "prev": "上一页",
+    "next": "下一页",
+    "page_of": "第 {{page}} 页，共 {{total}} 页"
+  },
+  "lang": {
+    "en": "English",
+    "fr": "Français",
+    "zh": "中文"
+  }
+}

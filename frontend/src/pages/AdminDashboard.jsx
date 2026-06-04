@@ -206,7 +206,7 @@ function PendingView({ token }) {
   });
 
   const rejectMut = useMutation({
-    mutationFn: ({ id }) => rejectClinic(token, id),
+    mutationFn: ({ id, reason }) => rejectClinic(token, id, reason),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-pending"] });
       qc.invalidateQueries({ queryKey: ["admin-rejected"] });

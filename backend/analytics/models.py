@@ -17,7 +17,7 @@ class ApiEvent(models.Model):
     city_filter = models.CharField(max_length=100, blank=True)
     test_filter = models.CharField(max_length=100, blank=True)
     results_count = models.IntegerField(null=True, blank=True)
-    clinic_id = models.IntegerField(null=True, blank=True)
+    clinic_id = models.UUIDField(null=True, blank=True)
     clinic_name = models.CharField(max_length=255, blank=True)
     lang = models.CharField(max_length=10, blank=True)
 

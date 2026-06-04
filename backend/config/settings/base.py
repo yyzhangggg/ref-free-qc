@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     'apps.clinics',
     'apps.scraper',
     'apps.saved',
+    'analytics',
 ]
 
 MIDDLEWARE = [

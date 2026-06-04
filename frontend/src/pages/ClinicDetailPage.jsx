@@ -23,16 +23,9 @@ export default function ClinicDetailPage() {
       <h1 className="text-2xl font-bold text-gray-900 mb-1">{clinic.name}</h1>
       <p className="text-gray-500 mb-4">{clinic.city}, {clinic.province}</p>
 
-      {clinic.description && <p className="text-gray-700 mb-4">{clinic.description}</p>}
-
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 text-sm text-gray-700">
         {clinic.address && (
           <div><span className="font-medium">{t("clinic.address")}:</span> {clinic.address}</div>
-        )}
-        {clinic.phone && (
-          <div><span className="font-medium">{t("clinic.phone")}:</span>{" "}
-            <a href={`tel:${clinic.phone}`} className="text-blue-600">{clinic.phone}</a>
-          </div>
         )}
       </div>
 
