@@ -49,7 +49,10 @@
   .clinic-results-grid {
     display: grid;
     gap: 1.25rem;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    /* auto-fill keeps empty tracks → last-row cards stay equal-width + left-aligned */
+    /* min(100%, 15rem): on narrow viewports the min becomes 100% → single column    */
+    /* breakpoints (approx): 1 col <500px, 2 col 500–780px, 3 col 780–1050px, 4 col 1050px+ */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
     align-items: stretch;
   }
 
