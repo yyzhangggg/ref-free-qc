@@ -78,7 +78,7 @@ DATABASES = {
 }
 
 # Custom dual-secret JWT
-JWT_SECRET_USER = config('JWT_SECRET_USER')
+JWT_SECRET_USER = config('JWT_SECRET_USER', default='your-custom-jwt-secret-user-key')
 JWT_SECRET_ADMIN = config('JWT_SECRET_ADMIN')
 JWT_ACCESS_TTL_MINUTES = config('JWT_ACCESS_TTL_MINUTES', default=60, cast=int)
 JWT_REFRESH_TTL_DAYS = config('JWT_REFRESH_TTL_DAYS', default=30, cast=int)
