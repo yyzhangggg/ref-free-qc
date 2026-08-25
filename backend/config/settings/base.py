@@ -16,7 +16,7 @@ def parse_bool(value):
     raise ValueError(f'Invalid truth value: {value}')
 
 
-SECRET_KEY = config('SECRET_KEY')
+SECRET_KEY = config('SECRET_KEY', default='django-insecure-fallback-key-for-build')
 DEBUG = config('DEBUG', default=False, cast=parse_bool)
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost', cast=Csv())
 
