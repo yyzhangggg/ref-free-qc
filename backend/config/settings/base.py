@@ -72,14 +72,14 @@ AUTH_USER_MODEL = 'accounts.User'
 
 DATABASES = {
     'default': dj_database_url.config(
-        default=config('DATABASE_URL'),
+        default=config('DATABASE_URL', default='sqlite:///db.sqlite3'),
         conn_max_age=600,
     )
 }
 
 # Custom dual-secret JWT
 JWT_SECRET_USER = config('JWT_SECRET_USER', default='your-custom-jwt-secret-user-key')
-JWT_SECRET_ADMIN = config('JWT_SECRET_ADMIN')
+JWT_SECRET_ADMIN = config('JWT_SECRET_ADMIN', default='your-custom-jwt-secret-admin-key')
 JWT_ACCESS_TTL_MINUTES = config('JWT_ACCESS_TTL_MINUTES', default=60, cast=int)
 JWT_REFRESH_TTL_DAYS = config('JWT_REFRESH_TTL_DAYS', default=30, cast=int)
 
@@ -101,8 +101,8 @@ REST_FRAMEWORK = {
 
 CORS_ALLOWED_ORIGINS = config('CORS_ALLOWED_ORIGINS', default='http://localhost:5173', cast=Csv())
 
-CELERY_BROKER_URL = config('REDIS_URL')
-CELERY_RESULT_BACKEND = config('REDIS_URL')
+CELERY_BROKER_URL = config('REDIS_URL', default='redis://localhost:6379/0')
+CELERY_RESULT_BACKEND = config('REDIS_URL', default='redis://localhost:6379/0')
 CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_ACCEPT_CONTENT = ['json']
