@@ -10,7 +10,8 @@ class ClinicPublishedSerializer(serializers.ModelSerializer):
         model  = ClinicPublished
         fields = [
             'id', 'clinic_name', 'country', 'region', 'city',
-            'address', 'lat', 'lng', 'test_type', 'price', 'price_cad',
+            'address', 'lat', 'lng', 'test_type', 'category', 'requires_referral',
+            'price', 'price_cad',
             'policy', 'url', 'path', 'home_visit', 'consult_wait_minutes',
             'results_hours', 'insurance_coverage', 'restrictions_json',
             'notes_en', 'notes_fr', 'notes_zh', 'published_at',
@@ -26,10 +27,10 @@ class ClinicPublishedSerializer(serializers.ModelSerializer):
         return [
             {
                 'id': f'{obj.id}:test',
-                'test_type': {'slug': obj.test_type, 'name': obj.test_type},
+                'test_type': {'slug': obj.category, 'name': obj.test_type},
                 'price_cad': float(obj.price_cad) if obj.price_cad is not None else None,
                 'price_notes': obj.price,
-                'requires_referral': False,
+                'requires_referral': obj.requires_referral,
             }
         ]
 
@@ -95,13 +96,20 @@ class ClinicRawAdminSerializer(serializers.ModelSerializer):
         fields = '__all__'
         read_only_fields = ['id', 'job', 'source', 'scraped_at', 'reviewed_by', 'reviewed_at']
 
+    def update(self, instance, validated_data):
+        # A renamed test needs a fresh category unless the admin also picked one.
+        if 'category' not in validated_data and validated_data.get('test_type', instance.test_type) != instance.test_type:
+            validated_data['category'] = ''
+        return super().update(instance, validated_data)
+
 
 class ClinicRawCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model  = ClinicRaw
         fields = [
             'clinic_name', 'country', 'region', 'city', 'address',
-            'test_type', 'price_raw', 'policy_raw', 'url', 'admin_notes',
+            'test_type', 'category', 'requires_referral',
+            'price_raw', 'policy_raw', 'url', 'admin_notes',
         ]
 
     def create(self, validated_data):

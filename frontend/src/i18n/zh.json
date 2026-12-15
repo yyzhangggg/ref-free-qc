@@ -28,6 +28,7 @@
   },
   "clinic": {
     "no_referral": "无需转诊",
+    "referral_required": "需要转诊",
     "call_for_pricing": "致电询价",
     "view_details": "查看详情",
     "website": "访问官网",

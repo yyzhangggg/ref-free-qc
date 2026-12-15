@@ -21,6 +21,7 @@ Extract clinic information from this webpage HTML.
 Return ONLY a JSON object with these exact keys:
   clinic_name, country (CA or US), region, city, address,
   test_type, price_raw, policy_raw, url,
+  requires_referral (true if a doctor's referral or requisition is needed, otherwise false),
   path (1=direct walk-in no consult needed, 2=virtual consult required, 3=out-of-province lab, null if unclear),
   home_visit (true or false),
   consult_wait_minutes (integer minutes or null),
@@ -33,6 +34,7 @@ Return ONLY a JSON object with these exact keys:
 
 Rules:
 - country must be "CA" or "US" — return null if neither
+- region: two-letter province or state code, e.g. "QC"
 - price_raw: use "Free" if free, dollar amount if listed, "N/A" if unknown
 - policy_raw: opening hours and days as a short string
 - restrictions_json severity: "warning" = hard constraint, "info" = soft note

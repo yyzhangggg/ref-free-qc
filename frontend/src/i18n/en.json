@@ -28,6 +28,7 @@
   },
   "clinic": {
     "no_referral": "No referral needed",
+    "referral_required": "Referral required",
     "call_for_pricing": "Call for pricing",
     "view_details": "View details",
     "website": "Visit website",

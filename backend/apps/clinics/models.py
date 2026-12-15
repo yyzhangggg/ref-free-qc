@@ -1,6 +1,14 @@
 import uuid
 from django.db import models
 from apps.accounts.models import User
+from .normalize import (
+    CATEGORIES,
+    classify_test,
+    detect_requires_referral,
+    normalize_city,
+    normalize_province,
+    parse_price,
+)
 
 PATH_CHOICES = [(1, 'Direct'), (2, 'Virtual Consult'), (3, 'Out-of-Province')]
 
@@ -23,7 +31,26 @@ class ScrapeJob(models.Model):
         return f'{self.triggered_by} @ {self.started_at:%Y-%m-%d %H:%M} — {self.status}'
 
 
-class ClinicRaw(models.Model):
+class SearchableClinicMixin(models.Model):
+    """
+    Keeps the columns search depends on consistent, whoever writes the record
+    (seed, scraper, public form, admin). Never overwrites an existing category,
+    so admin corrections survive.
+    """
+
+    class Meta:
+        abstract = True
+
+    def save(self, *args, **kwargs):
+        if self.country == 'CA':
+            self.region = normalize_province(self.region)
+            self.city = normalize_city(self.city)
+        if not self.category:
+            self.category = classify_test(self.test_type)
+        super().save(*args, **kwargs)
+
+
+class ClinicRaw(SearchableClinicMixin):
     SOURCE = [('scraper', 'Scraper'), ('manual', 'Manual')]
     STATUS = [('pending', 'Pending'), ('accepted', 'Accepted'), ('rejected', 'Rejected')]
 
@@ -40,6 +67,8 @@ class ClinicRaw(models.Model):
     lat         = models.FloatField(null=True, blank=True)
     lng         = models.FloatField(null=True, blank=True)
     test_type   = models.CharField(max_length=200)
+    category    = models.CharField(max_length=20, choices=CATEGORIES, blank=True, db_index=True)
+    requires_referral = models.BooleanField(default=False)
     price_raw   = models.CharField(max_length=200, blank=True)
     policy_raw  = models.TextField(blank=True)
     url         = models.URLField(max_length=500, blank=True)
@@ -65,8 +94,16 @@ class ClinicRaw(models.Model):
     def __str__(self):
         return f'{self.clinic_name} ({self.city}, {self.country}) — {self.status}'
 
+    def save(self, *args, **kwargs):
+        # Only on creation: after that, the reviewer's answer is the one that counts.
+        if self._state.adding and not self.requires_referral:
+            self.requires_referral = detect_requires_referral(
+                self.test_type, self.policy_raw, self.notes_en, self.notes_fr, self.notes_zh,
+            )
+        super().save(*args, **kwargs)
 
-class ClinicPublished(models.Model):
+
+class ClinicPublished(SearchableClinicMixin):
     id          = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     raw         = models.OneToOneField(ClinicRaw, on_delete=models.CASCADE)
     clinic_name = models.CharField(max_length=300)
@@ -77,6 +114,8 @@ class ClinicPublished(models.Model):
     lat         = models.FloatField(null=True, blank=True)
     lng         = models.FloatField(null=True, blank=True)
     test_type   = models.CharField(max_length=200)
+    category    = models.CharField(max_length=20, choices=CATEGORIES, blank=True, db_index=True)
+    requires_referral = models.BooleanField(default=False)
     price                = models.CharField(max_length=200, blank=True)
     price_cad            = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
     policy               = models.TextField(blank=True)
@@ -98,6 +137,11 @@ class ClinicPublished(models.Model):
 
     def __str__(self):
         return f'{self.clinic_name} ({self.city}, {self.country})'
+
+    def save(self, *args, **kwargs):
+        if self._state.adding and self.price_cad is None:
+            self.price_cad = parse_price(self.price)
+        super().save(*args, **kwargs)
 
 
 class SavedClinic(models.Model):

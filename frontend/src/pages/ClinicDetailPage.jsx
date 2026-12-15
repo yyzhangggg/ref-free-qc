@@ -2,6 +2,7 @@ import { useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { fetchClinic } from "../api/clinics";
+import ReferralBadge from "../components/ReferralBadge";
 import TestBadge from "../components/TestBadge";
 
 export default function ClinicDetailPage() {
@@ -21,7 +22,8 @@ export default function ClinicDetailPage() {
       <Link to="/" className="text-sm text-blue-600 hover:underline mb-4 inline-block">← Back</Link>
 
       <h1 className="text-2xl font-bold text-gray-900 mb-1">{clinic.clinic_name}</h1>
-      <p className="text-gray-500 mb-4">{clinic.city}, {clinic.region}</p>
+      <p className="text-gray-500 mb-2">{clinic.city}, {clinic.region}</p>
+      <div className="mb-4"><ReferralBadge required={clinic.requires_referral} /></div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 text-sm text-gray-700">
         {clinic.address && (
