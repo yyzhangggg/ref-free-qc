@@ -1,0 +1,189 @@
+[
+  {
+    "clinic_name": "Biron Groupe Santé — Montréal Centre-ville",
+    "city": "Montréal",
+    "address": "1140 Rue de Bleury",
+    "lat": 45.5048,
+    "lng": -73.567,
+    "phone": "514-526-2461",
+    "url": "https://www.biron.com/en/services/",
+    "description": "Quebec's largest private laboratory. Self-pay blood tests available without a doctor referral. Book online or walk in.",
+    "tests": [
+      {
+        "test_type": "Blood panel",
+        "price": "$79.00",
+        "note": "Basic CBC + metabolic panel"
+      },
+      {
+        "test_type": "Thyroid panel",
+        "price": "$89.00",
+        "note": "TSH + free T4"
+      },
+      {
+        "test_type": "Vitamin D",
+        "price": "$49.00",
+        "note": "25-OH Vitamin D"
+      },
+      {
+        "test_type": "Cholesterol panel",
+        "price": "$49.00",
+        "note": "Full lipid panel"
+      }
+    ]
+  },
+  {
+    "clinic_name": "Blood Tests Canada — Québec",
+    "city": "Montréal",
+    "address": "Online — walk in to nearest Dynacare",
+    "lat": 45.5088,
+    "lng": -73.554,
+    "phone": "",
+    "url": "https://bloodtestscanada.com",
+    "description": "Order your Dynacare requisition online. Walk in to any Dynacare location in QC/MB Mon–Wed, Ontario Mon–Fri. No GP visit needed.",
+    "tests": [
+      {
+        "test_type": "Blood panel",
+        "price": "$59.00",
+        "note": "CBC + comprehensive metabolic"
+      },
+      {
+        "test_type": "Thyroid panel",
+        "price": "$79.00",
+        "note": "TSH + T3 + T4"
+      },
+      {
+        "test_type": "STI screening",
+        "price": "$149.00",
+        "note": "HIV, chlamydia, gonorrhea, syphilis, herpes"
+      },
+      {
+        "test_type": "Vitamin D",
+        "price": "$44.00",
+        "note": "Vitamin D 25-OH"
+      },
+      {
+        "test_type": "Cholesterol panel",
+        "price": "$44.00",
+        "note": "LDL, HDL, triglycerides"
+      },
+      {
+        "test_type": "Hormone panel",
+        "price": "$129.00",
+        "note": "Testosterone, estrogen, DHEA, cortisol"
+      }
+    ]
+  },
+  {
+    "clinic_name": "Maple — Virtual Doctor (Canada-wide)",
+    "city": "Montréal",
+    "address": "Virtual — available across Canada",
+    "lat": null,
+    "lng": null,
+    "phone": "",
+    "url": "https://getmaple.ca",
+    "description": "Connect with a Canadian doctor in minutes. Receive a lab requisition digitally and take it to any Dynacare or LifeLabs location.",
+    "tests": [
+      {
+        "test_type": "Blood panel",
+        "price": "",
+        "note": "Price depends on visit type — see website"
+      },
+      {
+        "test_type": "Thyroid panel",
+        "price": "",
+        "note": "Price depends on visit type — see website"
+      },
+      {
+        "test_type": "Hormone panel",
+        "price": "",
+        "note": "Price depends on visit type — see website"
+      }
+    ]
+  },
+  {
+    "clinic_name": "Eden Telemed — Québec",
+    "city": "Montréal",
+    "address": "Virtual — Québec residents only",
+    "lat": null,
+    "lng": null,
+    "phone": "",
+    "url": "https://edentelemed.ca",
+    "description": "Quebec-only virtual clinic. Online doctor in ~5 minutes. Nurse home visits available. Lab results within 24h.",
+    "tests": [
+      {
+        "test_type": "Blood panel",
+        "price": "",
+        "note": "See website for current pricing"
+      },
+      {
+        "test_type": "STI screening",
+        "price": "",
+        "note": "See website for current pricing"
+      },
+      {
+        "test_type": "Hormone panel",
+        "price": "",
+        "note": "See website for current pricing"
+      }
+    ]
+  },
+  {
+    "clinic_name": "Clinique Omicron — Québec",
+    "city": "Montréal",
+    "address": "Virtual — Québec residents",
+    "lat": null,
+    "lng": null,
+    "phone": "",
+    "url": "https://clinique-omicron.ca",
+    "description": "Fast virtual consultations across Québec. Tests, prescriptions, and referrals. Subscription plans available.",
+    "tests": [
+      {
+        "test_type": "Blood panel",
+        "price": "",
+        "note": "Subscription or per-visit — see website"
+      },
+      {
+        "test_type": "Thyroid panel",
+        "price": "",
+        "note": "Subscription or per-visit — see website"
+      },
+      {
+        "test_type": "Cholesterol panel",
+        "price": "",
+        "note": "Subscription or per-visit — see website"
+      }
+    ]
+  },
+  {
+    "clinic_name": "Biron Groupe Santé — Québec City",
+    "city": "Québec",
+    "address": "2600 Boul Laurier, Suite 130",
+    "lat": 46.7799,
+    "lng": -71.2801,
+    "phone": "418-654-2747",
+    "url": "https://www.biron.com/en/find-a-laboratory/",
+    "description": "Full-service private lab in Quebec City. Walk-in or by appointment. No referral required for self-pay tests.",
+    "tests": [
+      {
+        "test_type": "Blood panel",
+        "price": "$79.00",
+        "note": "Basic CBC + metabolic panel"
+      },
+      {
+        "test_type": "Thyroid panel",
+        "price": "$89.00",
+        "note": "TSH + free T4"
+      },
+      {
+        "test_type": "Vitamin D",
+        "price": "$49.00",
+        "note": "25-OH Vitamin D"
+      },
+      {
+        "test_type": "Heavy metals",
+        "price": "$149.00",
+        "note": "Lead, mercury, arsenic, cadmium"
+      }
+    ]
+  }
+]

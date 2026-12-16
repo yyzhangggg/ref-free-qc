@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import ReferralBadge from "./ReferralBadge";
 import TestBadge from "./TestBadge";
 
 export default function ClinicCard({ clinic }) {
@@ -8,7 +9,7 @@ export default function ClinicCard({ clinic }) {
   return (
     <div className="h-full min-w-0 bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col gap-3 hover:shadow-md transition-shadow">
       <div className="min-w-0">
-        <h2 className="text-lg font-semibold text-gray-900 break-words">{clinic.name}</h2>
+        <h2 className="text-lg font-semibold text-gray-900 break-words">{clinic.clinic_name}</h2>
         <p className="text-sm text-gray-500">{clinic.city}</p>
         <p className="text-sm text-gray-600 mt-1 break-words">{clinic.address?.split(",")[0]}</p>
       </div>
@@ -21,9 +22,7 @@ export default function ClinicCard({ clinic }) {
 
       <div className="flex flex-wrap items-center justify-between gap-3 mt-auto">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">
-            {t("clinic.no_referral")}
-          </span>
+          <ReferralBadge required={clinic.requires_referral} />
           <span className="text-sm font-medium text-gray-700">
             {clinic.min_price != null
               ? t("clinic.from", { price: Number(clinic.min_price).toFixed(0) })

@@ -16,7 +16,7 @@ def run_scrape_job(self, triggered_by='cron'):
         CLINICRAW_FIELDS = {
             'clinic_name', 'country', 'region', 'city', 'address',
             'test_type', 'price_raw', 'policy_raw', 'url',
-            'path', 'home_visit', 'consult_wait_minutes', 'results_hours',
+            'requires_referral', 'path', 'home_visit', 'consult_wait_minutes', 'results_hours',
             'insurance_coverage', 'restrictions_json',
             'notes_en', 'notes_fr', 'notes_zh',
         }
@@ -26,6 +26,7 @@ def run_scrape_job(self, triggered_by='cron'):
             data = scrape_and_extract(url)
             if data:
                 clean = {k: v for k, v in data.items() if k in CLINICRAW_FIELDS}
+                clean['requires_referral'] = clean.get('requires_referral') is True
                 ClinicRaw.objects.create(
                     job=job,
                     source='scraper',

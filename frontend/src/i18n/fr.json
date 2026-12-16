@@ -28,6 +28,7 @@
   },
   "clinic": {
     "no_referral": "Sans ordonnance",
+    "referral_required": "Ordonnance requise",
     "call_for_pricing": "Appelez pour le prix",
     "view_details": "Voir les détails",
     "website": "Visiter le site",

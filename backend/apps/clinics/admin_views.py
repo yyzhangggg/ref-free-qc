@@ -1,4 +1,3 @@
-import re
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import generics, status
@@ -6,14 +5,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from apps.accounts.permissions import IsAdminUser
 from .models import ClinicPublished, ClinicRaw, ScrapeJob
+from .normalize import parse_price
 from .serializers import ClinicRawAdminSerializer, ClinicRawCreateSerializer, ScrapeJobSerializer
-
-
-def _parse_price(price_raw: str):
-    if not price_raw:
-        return None
-    nums = re.findall(r'\d+(?:\.\d{1,2})?', price_raw)
-    return float(nums[0]) if nums else None
 
 
 class PendingListView(generics.ListAPIView):
@@ -72,8 +65,10 @@ class AcceptView(APIView):
                 'lat':                  raw.lat,
                 'lng':                  raw.lng,
                 'test_type':            raw.test_type,
+                'category':             raw.category,
+                'requires_referral':    raw.requires_referral,
                 'price':                raw.price_raw,
-                'price_cad':            _parse_price(raw.price_raw),
+                'price_cad':            parse_price(raw.price_raw),
                 'policy':               raw.policy_raw,
                 'url':                  raw.url,
                 'path':                 raw.path,

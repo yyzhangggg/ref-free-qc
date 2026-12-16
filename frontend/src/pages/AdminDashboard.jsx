@@ -137,6 +137,8 @@ function RejectDialog({ clinicName, onConfirm }) {
 function ClinicDetailDialog({ item }) {
   const rows = [
     ["Test Type", item.test_type],
+    ["Category", item.category || "—"],
+    ["Referral", item.requires_referral ? "Required (hidden from public results)" : "Not required"],
     ["City", item.city],
     ["Region", item.region],
     ["Country", item.country],
